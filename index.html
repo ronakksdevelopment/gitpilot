@@ -9,6 +9,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha512-XMVd28F1oH/O71fzwBnV7HucLxVwtxf26XV8P4wPk26EDxuGZ91N8bsOttmnomcCD3CS5ZMRL50H0GgOHvegtg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/tweetnacl/1.0.3/nacl.min.js" referrerpolicy="no-referrer"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/tweetnacl-util/0.15.1/nacl-util.min.js" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js" integrity="sha512-dhfU2gnlLAFhVq8CdN1S85FXuO3Hz2aqkdVwpYCqX7m8E7SaMlyChl3kFz3TQOBzNRfIX7vVNXRvCjPzh/vhgA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <style>
 :root{
   --near-black:#15121a;
@@ -457,6 +458,91 @@ input[type="range"]::-moz-range-track{
 .visibility-switch-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);margin-top:10px;}
 .visibility-link-box{display:flex;gap:6px;margin-top:8px;}
 .visibility-link-box input{flex:1;font-size:.78rem;}
+
+/* ---------- Diff viewer ---------- */
+.diff-file{border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:14px;overflow:hidden;}
+.diff-file-head{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg-soft,rgba(0,0,0,.02));border-bottom:1px solid var(--border);font-size:.82rem;flex-wrap:wrap;}
+.diff-file-head strong{word-break:break-all;}
+.diff-stat-add{color:var(--success);}
+.diff-stat-del{color:var(--danger);}
+.diff-body{font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;font-size:.78rem;line-height:1.5;overflow-x:auto;}
+.diff-line{white-space:pre;padding:1px 12px;}
+.diff-line.add{background:rgba(63,182,138,.12);color:var(--success);}
+.diff-line.del{background:rgba(224,90,110,.12);color:var(--danger);}
+.diff-line.hunk{background:var(--lavender-soft);color:var(--text-muted);font-weight:600;}
+.diff-no-patch{padding:10px 12px;color:var(--text-muted);font-size:.8rem;}
+.gist-file-row{border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;margin-bottom:10px;}
+.gist-file-row .field{margin-bottom:8px;}
+.gist-file-row textarea{width:100%;min-height:120px;font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;font-size:.8rem;resize:vertical;}
+.gist-file-row-head{display:flex;gap:8px;align-items:center;margin-bottom:8px;}
+.gist-file-row-head input{flex:1;}
+.notif-item{display:flex;align-items:flex-start;gap:12px;padding:12px 4px;border-bottom:1px solid var(--border);}
+.notif-item:last-child{border-bottom:none;}
+.notif-item.unread{background:var(--lavender-soft);border-radius:var(--radius-sm);}
+.notif-icon{color:var(--violet);margin-top:3px;}
+
+/* ---------- Sub-tabs (manage modal, settings) ---------- */
+.subtab-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+.subtab-btn{
+  border:1px solid var(--border);background:var(--card-bg,transparent);color:var(--text-muted);
+  border-radius:999px;padding:6px 14px;font-size:.8rem;font-weight:600;cursor:pointer;
+  transition:all .15s ease;
+}
+.subtab-btn.active{background:var(--violet);border-color:var(--violet);color:#fff;}
+.subtab-panel{display:none;}
+.subtab-panel.active{display:block;}
+
+/* ---------- Repo settings form ---------- */
+.topic-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.topic-chip{
+  display:flex;align-items:center;gap:6px;background:var(--lavender-soft);color:var(--violet-deep);
+  border-radius:999px;padding:5px 6px 5px 12px;font-size:.78rem;font-weight:600;
+}
+.topic-chip button{background:none;border:none;color:var(--violet-deep);cursor:pointer;opacity:.7;padding:2px 6px;}
+.topic-chip button:hover{opacity:1;}
+
+/* ---------- Collaborators ---------- */
+.collab-row{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--border);}
+.collab-row:last-child{border-bottom:none;}
+.collab-row img{width:32px;height:32px;border-radius:50%;}
+.collab-row .collab-main{flex:1;min-width:0;}
+.collab-row .collab-login{font-weight:600;font-size:.88rem;}
+.collab-row select{font-size:.78rem;padding:5px 8px;}
+
+/* ---------- Markdown preview ---------- */
+.md-toolbar{display:flex;justify-content:flex-end;gap:6px;margin-bottom:6px;}
+.md-preview{
+  border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;
+  min-height:80px;font-size:.88rem;line-height:1.6;overflow-wrap:break-word;
+}
+.md-preview p{margin:0 0 10px 0;}
+.md-preview p:last-child{margin-bottom:0;}
+.md-preview h1,.md-preview h2,.md-preview h3{margin:14px 0 8px 0;line-height:1.3;}
+.md-preview h1:first-child,.md-preview h2:first-child,.md-preview h3:first-child{margin-top:0;}
+.md-preview code{background:var(--lavender-soft);border-radius:4px;padding:1px 5px;font-size:.84em;}
+.md-preview pre{background:var(--lavender-soft);border-radius:var(--radius-sm);padding:10px 12px;overflow-x:auto;}
+.md-preview pre code{background:none;padding:0;}
+.md-preview ul,.md-preview ol{padding-left:22px;margin:0 0 10px 0;}
+.md-preview blockquote{border-left:3px solid var(--violet);margin:0 0 10px 0;padding-left:12px;color:var(--text-muted);}
+.md-preview img{max-width:100%;border-radius:var(--radius-sm);}
+.md-preview table{border-collapse:collapse;width:100%;margin-bottom:10px;}
+.md-preview th,.md-preview td{border:1px solid var(--border);padding:6px 10px;font-size:.84rem;}
+.md-preview a{color:var(--violet-deep);}
+
+/* ---------- Review modal ---------- */
+.review-file{border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:14px;overflow:hidden;}
+.review-diff-line{position:relative;cursor:pointer;}
+.review-diff-line:hover{outline:1px dashed var(--violet);}
+.review-comment-box{background:var(--lavender-soft);padding:10px 12px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+.review-comment-box textarea{width:100%;min-height:60px;font-size:.84rem;}
+.review-comment-pending{background:var(--lavender-soft);border-left:3px solid var(--violet);padding:8px 12px;font-size:.82rem;margin:0;}
+.review-comment-pending .remove-comment{float:right;background:none;border:none;color:var(--danger);cursor:pointer;}
+.review-submit-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px;padding-top:16px;border-top:1px solid var(--border);}
+.review-submit-row select{min-width:200px;}
+
+/* ---------- Org switcher ---------- */
+.org-switcher{padding:0 16px 10px 16px;}
+.org-switcher select{width:100%;font-size:.8rem;padding:7px 10px;}
 @media (max-width: 760px){
   .manage-body{flex-direction:column;overflow-y:auto;}
   .manage-tree-col{width:100%;max-height:220px;}
@@ -682,14 +768,24 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
       <img src="" alt="GitPilot logo" class="gitpilot-logo-img">
       <div class="brand-text">
         <strong>GitPilot</strong>
-        <span class="beta-badge" style="background:var(--green,#22c55e);color:#fff;">v1.4.0</span>
+        <span class="beta-badge" style="background:var(--green,#22c55e);color:#fff;">v1.6.0</span>
       </div>
+    </div>
+    <div class="org-switcher" id="orgSwitcherWrap" style="display:none;">
+      <select id="orgSwitcherSelect" aria-label="Switch account or organization">
+        <option value="">Personal account</option>
+      </select>
     </div>
     <div class="nav" role="tablist" aria-orientation="vertical">
       <button class="nav-item active" data-page="dashboard" role="tab" aria-selected="true"><i class="fa-solid fa-gauge-high"></i> Dashboard</button>
       <button class="nav-item" data-page="repositories" role="tab" aria-selected="false"><i class="fa-solid fa-code-branch"></i> Repositories</button>
       <button class="nav-item" data-page="upload" role="tab" aria-selected="false"><i class="fa-solid fa-upload"></i> Upload Files</button>
       <button class="nav-item" data-page="prissues" role="tab" aria-selected="false"><i class="fa-solid fa-code-pull-request"></i> PRs &amp; Issues</button>
+      <button class="nav-item" data-page="commits" role="tab" aria-selected="false"><i class="fa-solid fa-code-commit"></i> Commits</button>
+      <button class="nav-item" data-page="branches" role="tab" aria-selected="false"><i class="fa-solid fa-code-branch"></i> Branches</button>
+      <button class="nav-item" data-page="releases" role="tab" aria-selected="false"><i class="fa-solid fa-tag"></i> Releases</button>
+      <button class="nav-item" data-page="gists" role="tab" aria-selected="false"><i class="fa-solid fa-code"></i> Gists</button>
+      <button class="nav-item" data-page="notifications" role="tab" aria-selected="false"><i class="fa-solid fa-bell"></i> Notifications</button>
       <button class="nav-item" data-page="actions" role="tab" aria-selected="false"><i class="fa-solid fa-gears"></i> Actions</button>
       <button class="nav-item" data-page="secrets" role="tab" aria-selected="false"><i class="fa-solid fa-key"></i> Secrets &amp; Pages</button>
       <button class="nav-item" data-page="security" role="tab" aria-selected="false"><i class="fa-solid fa-shield-halved"></i> Security</button>
@@ -949,10 +1045,182 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
         </div>
         <div class="field">
           <label for="piNewBody">Description</label>
-          <textarea id="piNewBody" rows="4" placeholder="Details (optional)"></textarea>
+          <div class="md-toolbar"><button type="button" class="btn btn-sm btn-ghost" id="piNewBodyPreviewBtn"><i class="fa-regular fa-eye"></i> Preview</button></div>
+          <textarea id="piNewBody" rows="4" placeholder="Details (optional, Markdown supported)"></textarea>
+          <div class="md-preview" id="piNewBodyPreview" style="display:none;"></div>
         </div>
         <button class="btn btn-primary" id="piCreateBtn"><i class="fa-solid fa-plus"></i> Create</button>
         <p class="hint" id="piCreateStatus"></p>
+      </div>
+    </section>
+
+    <!-- ============ COMMITS / DIFF VIEWER ============ -->
+    <section class="page" id="page-commits">
+      <div class="page-header">
+        <div>
+          <h1><i class="fa-solid fa-code-commit" style="color:var(--violet)"></i> Commits</h1>
+          <p class="sub">Browse commit history and inspect changed files and diffs.</p>
+        </div>
+        <button class="btn btn-primary btn-sm" id="cmRefreshBtn"><i class="fa-solid fa-rotate"></i> Refresh</button>
+      </div>
+      <div class="card">
+        <div class="grid grid-2">
+          <div class="field">
+            <label for="cmRepoSelect">Repository</label>
+            <select id="cmRepoSelect"><option value="">Connect to GitHub first…</option></select>
+          </div>
+          <div class="field">
+            <label for="cmBranchSelect">Branch</label>
+            <select id="cmBranchSelect"><option value="">-</option></select>
+          </div>
+        </div>
+        <div id="cmList"><div class="empty-state"><i class="fa-solid fa-code-commit"></i><span>Select a repository to view its commit history.</span></div></div>
+        <div style="text-align:center;margin-top:12px;display:none;" id="cmLoadMoreWrap">
+          <button class="btn btn-sm btn-ghost" id="cmLoadMoreBtn"><i class="fa-solid fa-angles-down"></i> Load more</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ BRANCHES ============ -->
+    <section class="page" id="page-branches">
+      <div class="page-header">
+        <div>
+          <h1><i class="fa-solid fa-code-branch" style="color:var(--violet)"></i> Branches</h1>
+          <p class="sub">Create, delete and compare branches for a repository.</p>
+        </div>
+        <button class="btn btn-primary btn-sm" id="brRefreshBtn"><i class="fa-solid fa-rotate"></i> Refresh</button>
+      </div>
+      <div class="card">
+        <div class="field" style="max-width:420px;">
+          <label for="brRepoSelect">Repository</label>
+          <select id="brRepoSelect"><option value="">Connect to GitHub first…</option></select>
+        </div>
+      </div>
+
+      <h2 class="section-title"><i class="fa-solid fa-list"></i> Branches</h2>
+      <div class="card">
+        <div id="brList"><div class="empty-state"><i class="fa-solid fa-code-branch"></i><span>Select a repository to view its branches.</span></div></div>
+        <hr class="divider">
+        <div class="grid grid-2" style="align-items:end;">
+          <div class="field"><label for="brNewName">New branch name</label><input type="text" id="brNewName" placeholder="feature/my-change"></div>
+          <div class="field"><label for="brNewBase">Base branch</label><select id="brNewBase"></select></div>
+        </div>
+        <button class="btn btn-primary btn-sm" id="brCreateBtn"><i class="fa-solid fa-plus"></i> Create Branch</button>
+        <p class="hint" id="brCreateStatus"></p>
+      </div>
+
+      <h2 class="section-title"><i class="fa-solid fa-code-compare"></i> Compare Branches</h2>
+      <div class="card">
+        <div class="grid grid-2">
+          <div class="field"><label for="brCompareBase">Base</label><select id="brCompareBase"></select></div>
+          <div class="field"><label for="brCompareHead">Head</label><select id="brCompareHead"></select></div>
+        </div>
+        <button class="btn btn-primary btn-sm" id="brCompareBtn"><i class="fa-solid fa-code-compare"></i> Compare</button>
+        <div id="brCompareResult" style="margin-top:14px;"></div>
+      </div>
+    </section>
+
+    <!-- ============ RELEASES & TAGS ============ -->
+    <section class="page" id="page-releases">
+      <div class="page-header">
+        <div>
+          <h1><i class="fa-solid fa-tag" style="color:var(--violet)"></i> Releases</h1>
+          <p class="sub">Create and manage releases and tags for a repository.</p>
+        </div>
+        <button class="btn btn-primary btn-sm" id="relRefreshBtn"><i class="fa-solid fa-rotate"></i> Refresh</button>
+      </div>
+      <div class="card">
+        <div class="field" style="max-width:420px;">
+          <label for="relRepoSelect">Repository</label>
+          <select id="relRepoSelect"><option value="">Connect to GitHub first…</option></select>
+        </div>
+      </div>
+
+      <h2 class="section-title"><i class="fa-solid fa-plus"></i> New Release</h2>
+      <div class="card">
+        <div class="grid grid-2">
+          <div class="field"><label for="relNewTag">Tag name</label><input type="text" id="relNewTag" placeholder="v1.0.0"></div>
+          <div class="field"><label for="relNewTitle">Title</label><input type="text" id="relNewTitle" placeholder="Release title"></div>
+        </div>
+        <div class="field">
+          <label for="relNewBody">Notes</label>
+          <div class="md-toolbar"><button type="button" class="btn btn-sm btn-ghost" id="relNewBodyPreviewBtn"><i class="fa-regular fa-eye"></i> Preview</button></div>
+          <textarea id="relNewBody" rows="4" placeholder="Release notes (optional, Markdown supported)"></textarea>
+          <div class="md-preview" id="relNewBodyPreview" style="display:none;"></div>
+        </div>
+        <div class="toolbar">
+          <label style="display:flex;align-items:center;gap:6px;font-size:.84rem;"><input type="checkbox" id="relNewDraft"> Draft</label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:.84rem;"><input type="checkbox" id="relNewPrerelease"> Pre-release</label>
+        </div>
+        <button class="btn btn-primary btn-sm" id="relCreateBtn"><i class="fa-solid fa-plus"></i> Create Release</button>
+        <p class="hint" id="relCreateStatus"></p>
+      </div>
+
+      <h2 class="section-title"><i class="fa-solid fa-list"></i> Existing Releases</h2>
+      <div class="card">
+        <div id="relList"><div class="empty-state"><i class="fa-solid fa-tag"></i><span>Select a repository to view its releases.</span></div></div>
+      </div>
+
+      <h2 class="section-title"><i class="fa-solid fa-tags"></i> Tags</h2>
+      <div class="card">
+        <div class="grid grid-2" style="align-items:end;">
+          <div class="field"><label for="tagNewName">New tag name</label><input type="text" id="tagNewName" placeholder="v1.0.1"></div>
+          <div class="field"><label for="tagNewRef">From branch / SHA</label><input type="text" id="tagNewRef" placeholder="main"></div>
+        </div>
+        <button class="btn btn-primary btn-sm" id="tagCreateBtn"><i class="fa-solid fa-plus"></i> Create Tag</button>
+        <p class="hint" id="tagCreateStatus"></p>
+        <hr class="divider">
+        <div id="tagList"><div class="empty-state"><i class="fa-solid fa-tags"></i><span>Select a repository to view its tags.</span></div></div>
+      </div>
+    </section>
+
+    <!-- ============ GISTS ============ -->
+    <section class="page" id="page-gists">
+      <div class="page-header">
+        <div>
+          <h1><i class="fa-solid fa-code" style="color:var(--violet)"></i> Gists</h1>
+          <p class="sub">Create and manage your GitHub gists.</p>
+        </div>
+        <button class="btn btn-primary btn-sm" id="gistRefreshBtn"><i class="fa-solid fa-rotate"></i> Refresh</button>
+      </div>
+
+      <h2 class="section-title"><i class="fa-solid fa-plus"></i> New Gist</h2>
+      <div class="card">
+        <div class="field">
+          <label for="gistNewDesc">Description</label>
+          <input type="text" id="gistNewDesc" placeholder="What is this gist for?">
+        </div>
+        <div id="gistNewFiles"></div>
+        <button class="btn btn-sm btn-ghost" id="gistAddFileBtn"><i class="fa-solid fa-file-circle-plus"></i> Add file</button>
+        <div class="toolbar" style="margin-top:12px;">
+          <label style="display:flex;align-items:center;gap:6px;font-size:.84rem;"><input type="checkbox" id="gistNewPublic"> Public</label>
+        </div>
+        <button class="btn btn-primary btn-sm" id="gistCreateBtn"><i class="fa-solid fa-plus"></i> Create Gist</button>
+        <p class="hint" id="gistCreateStatus"></p>
+      </div>
+
+      <h2 class="section-title"><i class="fa-solid fa-list"></i> Your Gists</h2>
+      <div class="card">
+        <div id="gistList"><div class="empty-state"><i class="fa-solid fa-code"></i><span>Connect to GitHub to view your gists.</span></div></div>
+      </div>
+    </section>
+
+    <!-- ============ NOTIFICATIONS ============ -->
+    <section class="page" id="page-notifications">
+      <div class="page-header">
+        <div>
+          <h1><i class="fa-solid fa-bell" style="color:var(--violet)"></i> Notifications</h1>
+          <p class="sub">Your GitHub notifications inbox.</p>
+        </div>
+        <button class="btn btn-primary btn-sm" id="notifRefreshBtn"><i class="fa-solid fa-rotate"></i> Refresh</button>
+      </div>
+      <div id="notifScopeWarning" style="display:none;"></div>
+      <div class="card">
+        <div class="toolbar">
+          <label style="display:flex;align-items:center;gap:6px;font-size:.84rem;"><input type="checkbox" id="notifShowAll"> Show all (include read)</label>
+          <button class="btn btn-sm btn-ghost" id="notifMarkAllBtn" style="margin-left:auto;"><i class="fa-solid fa-check-double"></i> Mark all as read</button>
+        </div>
+        <div id="notifList"><div class="empty-state"><i class="fa-solid fa-bell"></i><span>Connect to GitHub to view your notifications.</span></div></div>
       </div>
     </section>
 
@@ -1191,6 +1459,26 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
       </div>
       <div class="card">
         <div class="changelog-entry">
+          <h4>v1.6.0: Reviews &amp; Collaboration <span class="badge badge-success">Stable</span></h4>
+          <ul>
+            <li>Inline PR reviews with line comments, approve and request changes</li>
+            <li>Repository settings editing: name, description, default branch and topics</li>
+            <li>Collaborator management with permission levels, right from Manage</li>
+            <li>Markdown preview for pull request, issue and release descriptions</li>
+            <li>Organization and team switcher to browse any org's repositories</li>
+          </ul>
+        </div>
+        <div class="changelog-entry">
+          <h4>v1.5.0: History &amp; Notifications <span class="badge badge-success">Stable</span></h4>
+          <ul>
+            <li>New Commits page with full history, branch filtering and a diff viewer per commit</li>
+            <li>New Branches page to create, delete and compare branches</li>
+            <li>New Releases page to manage releases and tags</li>
+            <li>New Gists page to browse, create, edit and delete gists</li>
+            <li>New Notifications inbox with read/unread status and mark-as-read</li>
+          </ul>
+        </div>
+        <div class="changelog-entry">
           <h4>v1.4.0: File Save Fixes <span class="badge badge-success">Stable</span></h4>
           <ul>
             <li>Creating a new file now checks the path first, with a clear error if it's taken</li>
@@ -1293,7 +1581,7 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
       </div>
       <div class="card">
         <img src="" alt="GitPilot logo" class="gitpilot-logo-img about-logo">
-        <h2 style="margin:0 0 6px 0;">GitPilot <span class="beta-badge" style="background:var(--green,#22c55e);color:#fff;">v1.4.0</span></h2>
+        <h2 style="margin:0 0 6px 0;">GitPilot <span class="beta-badge" style="background:var(--green,#22c55e);color:#fff;">v1.6.0</span></h2>
         <p class="muted">GitPilot is an <strong>independent, open-source, community-driven companion</strong> for working with GitHub repositories. It is not an official GitHub product and is not affiliated with or endorsed by GitHub, Inc. or Microsoft Corporation.</p>
         <p class="muted">GitPilot talks directly to the official GitHub REST API from your browser. Your token stays with you, and no backend ever sees it.</p>
         <div class="link-row">
@@ -1329,6 +1617,13 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
       </div>
     </div>
 
+    <div class="subtab-row">
+      <button class="subtab-btn active" data-manage-tab="files"><i class="fa-regular fa-file-lines"></i> Files</button>
+      <button class="subtab-btn" data-manage-tab="settings"><i class="fa-solid fa-gear"></i> Settings</button>
+      <button class="subtab-btn" data-manage-tab="collaborators"><i class="fa-solid fa-users"></i> Collaborators</button>
+    </div>
+
+    <div class="subtab-panel active" id="manageTabFiles">
     <div class="visibility-switch-row">
       <span id="manageVisIcon"><i class="fa-solid fa-lock"></i></span>
       <div style="flex:1;">
@@ -1390,6 +1685,89 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
           <p class="manage-status" id="manageStatus"></p>
         </div>
       </div>
+    </div>
+    </div>
+
+    <div class="subtab-panel" id="manageTabSettings" style="overflow-y:auto;">
+      <div class="field">
+        <label for="manageSettingsName">Repository name</label>
+        <input type="text" id="manageSettingsName" placeholder="repository-name">
+      </div>
+      <div class="field">
+        <label for="manageSettingsDesc">Description</label>
+        <textarea id="manageSettingsDesc" rows="2" placeholder="Short description (optional)"></textarea>
+      </div>
+      <div class="field">
+        <label for="manageSettingsDefaultBranch">Default branch</label>
+        <select id="manageSettingsDefaultBranch"></select>
+      </div>
+      <div class="field">
+        <label for="manageTopicInput">Topics</label>
+        <div class="input-group">
+          <input type="text" id="manageTopicInput" placeholder="Add a topic and press Enter">
+          <button class="btn btn-sm btn-ghost" id="manageTopicAddBtn" type="button"><i class="fa-solid fa-plus"></i> Add</button>
+        </div>
+        <div class="topic-chips" id="manageTopicChips"></div>
+      </div>
+      <button class="btn btn-primary btn-sm" id="manageSettingsSaveBtn"><i class="fa-solid fa-floppy-disk"></i> Save settings</button>
+      <p class="hint" id="manageSettingsStatus"></p>
+    </div>
+
+    <div class="subtab-panel" id="manageTabCollaborators" style="overflow-y:auto;">
+      <div id="collabList"><div class="empty-state"><span class="spinner"></span><span>Loading collaborators…</span></div></div>
+      <hr class="divider">
+      <h2 class="section-title" style="margin-top:0;"><i class="fa-solid fa-user-plus"></i> Add collaborator</h2>
+      <div class="grid grid-2" style="align-items:end;">
+        <div class="field"><label for="collabUsernameInput">GitHub username</label><input type="text" id="collabUsernameInput" placeholder="octocat"></div>
+        <div class="field">
+          <label for="collabPermSelect">Permission</label>
+          <select id="collabPermSelect">
+            <option value="pull">Read</option>
+            <option value="triage">Triage</option>
+            <option value="push" selected>Write</option>
+            <option value="maintain">Maintain</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-sm" id="collabAddBtn"><i class="fa-solid fa-user-plus"></i> Add collaborator</button>
+      <p class="hint" id="collabAddStatus"></p>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop wide" id="commitDetailBackdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="commitDetailTitle" style="max-height:86vh;display:flex;flex-direction:column;">
+    <div class="manage-head">
+      <h3 id="commitDetailTitle"><i class="fa-solid fa-code-commit" style="color:var(--violet);"></i> <span id="commitDetailSha">Commit</span></h3>
+      <button class="btn btn-sm btn-ghost" id="commitDetailCloseBtn"><i class="fa-solid fa-xmark"></i> Close</button>
+    </div>
+    <div id="commitDetailMeta" class="hint" style="margin-bottom:10px;"></div>
+    <div id="commitDetailBody" style="overflow-y:auto;flex:1;min-height:0;"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop wide" id="reviewModalBackdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="reviewModalTitle" style="max-height:88vh;display:flex;flex-direction:column;">
+    <div class="manage-head">
+      <h3 id="reviewModalTitle"><i class="fa-solid fa-code-pull-request" style="color:var(--violet);"></i> Review</h3>
+      <button class="btn btn-sm btn-ghost" id="reviewModalCloseBtn"><i class="fa-solid fa-xmark"></i> Close</button>
+    </div>
+    <div id="reviewModalMeta" class="hint" style="margin-bottom:10px;"></div>
+    <div id="reviewFilesBody" style="overflow-y:auto;flex:1;min-height:0;"></div>
+    <div id="reviewPendingComments" style="display:none;margin-top:12px;"></div>
+    <div class="field" style="margin-top:14px;">
+      <label for="reviewBody">Overall review comment</label>
+      <textarea id="reviewBody" rows="3" placeholder="Summary feedback (optional if you only left line comments)"></textarea>
+    </div>
+    <div class="review-submit-row">
+      <select id="reviewEventSelect">
+        <option value="COMMENT">Comment</option>
+        <option value="APPROVE">Approve</option>
+        <option value="REQUEST_CHANGES">Request changes</option>
+      </select>
+      <button class="btn btn-primary btn-sm" id="reviewSubmitBtn"><i class="fa-solid fa-paper-plane"></i> Submit review</button>
+      <p class="hint" id="reviewSubmitStatus" style="margin:0;"></p>
     </div>
   </div>
 </div>
@@ -1488,6 +1866,17 @@ let state = {
   manageTreeMap: {},      // path -> node (nested) built from manageTree
   manageCurrentFile: null,// {path, sha, originalContent}
   manageDirty: false,
+  commitsPage: 1,
+  commitsHasMore: false,
+  gistNewFileCount: 0,
+  gistsLoaded: [],
+  notifPermIssue: false,
+  orgs: [],
+  activeContext: "", // "" = personal account, otherwise org login
+  manageCollaborators: [],
+  manageTopics: [],
+  reviewFiles: [],
+  reviewComments: [], // {path, line, side, body}
 };
 
 /* ===================== Utilities ===================== */
@@ -1510,6 +1899,36 @@ function timeAgo(dateStr){
   const months = Math.floor(days/30);
   if(months < 12) return months + "mo ago";
   return Math.floor(months/12) + "y ago";
+}
+
+/* ===================== Markdown ===================== */
+function renderMarkdown(src){
+  if(!src) return '<p style="color:var(--text-muted);">Nothing to preview.</p>';
+  try{
+    if(typeof marked !== "undefined"){
+      marked.setOptions({ breaks: true, gfm: true });
+      return marked.parse(src);
+    }
+  }catch(e){}
+  return '<p>' + escapeHtml(src).replace(/\n/g,"<br>") + '</p>';
+}
+function wireMarkdownToggle(textareaId, previewId, toggleBtnId){
+  const ta = $("#"+textareaId), preview = $("#"+previewId), btn = $("#"+toggleBtnId);
+  if(!ta || !preview || !btn) return;
+  let showingPreview = false;
+  btn.addEventListener("click", () => {
+    showingPreview = !showingPreview;
+    if(showingPreview){
+      preview.innerHTML = renderMarkdown(ta.value);
+      preview.style.display = "block";
+      ta.style.display = "none";
+      btn.innerHTML = '<i class="fa-solid fa-pen"></i> Write';
+    } else {
+      preview.style.display = "none";
+      ta.style.display = "";
+      btn.innerHTML = '<i class="fa-regular fa-eye"></i> Preview';
+    }
+  });
 }
 
 /* ===================== Toasts ===================== */
@@ -1594,6 +2013,11 @@ function gotoPage(pageId){
   if(pageId === "actions") populateRepoSelect($("#actRepoSelect"));
   if(pageId === "secrets") populateRepoSelect($("#secRepoSelect"));
   if(pageId === "security") populateRepoSelect($("#secAlertRepoSelect"));
+  if(pageId === "commits") populateRepoSelect($("#cmRepoSelect"));
+  if(pageId === "branches") populateRepoSelect($("#brRepoSelect"));
+  if(pageId === "releases") populateRepoSelect($("#relRepoSelect"));
+  if(pageId === "gists") initGistsPage();
+  if(pageId === "notifications") initNotificationsPage();
   if(pageId === "copilot") initCopilotPage();
 }
 function populateRepoSelect(sel){
@@ -1696,6 +2120,7 @@ async function connectWithToken(token){
     renderConnectedUI();
     toast("success", "Connected to GitHub as @" + user.login);
     logActivity("success", "Connected to GitHub as @" + user.login);
+    loadOrgSwitcher();
     fetchRepos();
   }catch(err){
     statusEl.textContent = "";
@@ -1714,6 +2139,9 @@ function disconnect(){
   state.reposLoaded = false;
   state.tokenScopes = [];
   state.tokenType = null;
+  state.orgs = [];
+  state.activeContext = "";
+  $("#orgSwitcherWrap").style.display = "none";
   try{
     localStorage.removeItem(STORAGE_TOKEN_KEY);
     localStorage.removeItem(STORAGE_PERSIST_KEY);
@@ -1763,6 +2191,25 @@ function renderDisconnectedUI(){
 }
 
 /* ===================== Repositories ===================== */
+async function loadOrgSwitcher(){
+  const wrap = $("#orgSwitcherWrap");
+  const sel = $("#orgSwitcherSelect");
+  if(!state.token){ wrap.style.display = "none"; return; }
+  try{
+    const orgs = await ghFetch("/user/orgs?per_page=100");
+    state.orgs = orgs || [];
+  }catch(e){ state.orgs = []; }
+  if(!state.orgs.length){ wrap.style.display = "none"; return; }
+  wrap.style.display = "block";
+  sel.innerHTML = '<option value="">Personal account</option>' +
+    state.orgs.map(o => '<option value="' + escapeHtml(o.login) + '">' + escapeHtml(o.login) + '</option>').join("");
+  sel.value = state.activeContext;
+}
+async function switchAccountContext(context){
+  state.activeContext = context || "";
+  state.reposLoaded = false;
+  await fetchRepos();
+}
 async function fetchRepos(){
   if(!state.token) return;
   const repoListEl = $("#repoList");
@@ -1771,12 +2218,22 @@ async function fetchRepos(){
   recentEl.innerHTML = '<div class="loading-row"><span class="spinner"></span> Loading…</div>';
   try{
     let all = [];
-    let page = 1;
-    while(page <= 10){
-      const batch = await ghFetch("/user/repos?per_page=100&page=" + page + "&sort=updated&affiliation=owner,collaborator,organization_member");
-      all = all.concat(batch);
-      if(batch.length < 100) break;
-      page++;
+    if(state.activeContext){
+      let page = 1;
+      while(page <= 10){
+        const batch = await ghFetch("/orgs/" + encodeURIComponent(state.activeContext) + "/repos?per_page=100&page=" + page + "&sort=updated");
+        all = all.concat(batch);
+        if(batch.length < 100) break;
+        page++;
+      }
+    } else {
+      let page = 1;
+      while(page <= 10){
+        const batch = await ghFetch("/user/repos?per_page=100&page=" + page + "&sort=updated&affiliation=owner,collaborator,organization_member");
+        all = all.concat(batch);
+        if(batch.length < 100) break;
+        page++;
+      }
     }
     state.repos = all;
     state.reposLoaded = true;
@@ -2057,14 +2514,173 @@ async function openManageRepoModal(fullName){
   state.manageBranch = repo.default_branch || "main";
   state.manageCurrentFile = null;
   state.manageDirty = false;
+  state.manageTopics = [];
+  state.manageCollaborators = [];
   $("#manageRepoName").textContent = fullName;
   $("#manageRepoBackdrop").classList.add("show");
   $("#manageEditorEmpty").style.display = "flex";
   $("#manageEditorWrap").style.display = "none";
+  switchManageTab("files");
   renderManageVisibility();
   await populateManageBranches();
   await loadManageTree();
   await refreshManagePagesPanel();
+}
+function switchManageTab(tab){
+  $all(".subtab-btn", $("#manageRepoBackdrop")).forEach(btn => btn.classList.toggle("active", btn.dataset.manageTab === tab));
+  $all(".subtab-panel", $("#manageRepoBackdrop")).forEach(p => p.classList.remove("active"));
+  const panel = $("#manageTab" + tab.charAt(0).toUpperCase() + tab.slice(1));
+  if(panel) panel.classList.add("active");
+  if(tab === "settings") loadManageSettings();
+  if(tab === "collaborators") loadManageCollaborators();
+}
+
+/* ===================== Repository Settings ===================== */
+async function loadManageSettings(){
+  const repo = state.manageRepo;
+  if(!repo) return;
+  $("#manageSettingsName").value = repo.name || "";
+  $("#manageSettingsDesc").value = repo.description || "";
+  $("#manageSettingsStatus").textContent = "";
+  const branchSel = $("#manageSettingsDefaultBranch");
+  try{
+    const branches = await ghFetch("/repos/" + repo.full_name + "/branches?per_page=100");
+    branchSel.innerHTML = branches.map(b => '<option value="' + escapeHtml(b.name) + '">' + escapeHtml(b.name) + '</option>').join("");
+    branchSel.value = repo.default_branch || "";
+  }catch(e){
+    branchSel.innerHTML = '<option value="' + escapeHtml(repo.default_branch||"") + '">' + escapeHtml(repo.default_branch||"") + '</option>';
+  }
+  try{
+    const topicData = await ghFetch("/repos/" + repo.full_name + "/topics", { headers: { "Accept": "application/vnd.github.mercy-preview+json" } });
+    state.manageTopics = (topicData && topicData.names) || [];
+  }catch(e){ state.manageTopics = []; }
+  renderManageTopics();
+}
+function renderManageTopics(){
+  const el = $("#manageTopicChips");
+  if(!state.manageTopics.length){ el.innerHTML = '<span class="hint" style="margin:0;">No topics yet.</span>'; return; }
+  el.innerHTML = state.manageTopics.map((t,i) => '<span class="topic-chip">' + escapeHtml(t) + '<button data-remove-topic="' + i + '" type="button"><i class="fa-solid fa-xmark"></i></button></span>').join("");
+  $all("[data-remove-topic]", el).forEach(btn => btn.addEventListener("click", () => {
+    state.manageTopics.splice(parseInt(btn.dataset.removeTopic,10), 1);
+    renderManageTopics();
+  }));
+}
+function addManageTopic(){
+  const input = $("#manageTopicInput");
+  let val = input.value.trim().toLowerCase().replace(/\s+/g,"-");
+  if(!val) return;
+  if(!/^[a-z0-9][a-z0-9-]*$/.test(val)){ toast("error","Topics may only contain lowercase letters, numbers and hyphens."); return; }
+  if(!state.manageTopics.includes(val)) state.manageTopics.push(val);
+  input.value = "";
+  renderManageTopics();
+}
+async function saveManageSettings(){
+  const repo = state.manageRepo;
+  if(!repo) return;
+  const name = $("#manageSettingsName").value.trim();
+  const description = $("#manageSettingsDesc").value.trim();
+  const defaultBranch = $("#manageSettingsDefaultBranch").value;
+  const statusEl = $("#manageSettingsStatus");
+  if(!name){ statusEl.innerHTML = '<span style="color:var(--danger);">Repository name is required.</span>'; return; }
+  statusEl.innerHTML = '<span class="spinner"></span> Saving…';
+  try{
+    const payload = { name, description, default_branch: defaultBranch };
+    const updated = await ghFetch("/repos/" + repo.full_name, { method: "PATCH", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload) });
+    await ghFetch("/repos/" + repo.full_name + "/topics", {
+      method: "PUT", headers: {"Content-Type":"application/json", "Accept":"application/vnd.github.mercy-preview+json"},
+      body: JSON.stringify({ names: state.manageTopics })
+    });
+    const idx = state.repos.findIndex(r => r.full_name === repo.full_name);
+    if(idx > -1) state.repos[idx] = Object.assign({}, state.repos[idx], updated);
+    state.manageRepo = Object.assign({}, state.manageRepo, updated);
+    $("#manageRepoName").textContent = updated.full_name;
+    statusEl.innerHTML = '<span style="color:var(--success);">Saved.</span>';
+    toast("success", "Repository settings updated.");
+    logActivity("success", "Updated settings for " + updated.full_name);
+    renderRepoList();
+  }catch(err){
+    statusEl.innerHTML = '<span style="color:var(--danger);">' + escapeHtml(err.message) + '</span>';
+  }
+}
+
+/* ===================== Collaborators ===================== */
+async function loadManageCollaborators(){
+  const repo = state.manageRepo;
+  if(!repo) return;
+  const el = $("#collabList");
+  el.innerHTML = '<div class="loading-row"><span class="spinner"></span> Loading collaborators…</div>';
+  try{
+    const collabs = await ghFetch("/repos/" + repo.full_name + "/collaborators?per_page=100&affiliation=direct");
+    state.manageCollaborators = collabs;
+    if(!collabs.length){ el.innerHTML = '<div class="empty-state"><i class="fa-solid fa-users"></i><span>No direct collaborators yet.</span></div>'; return; }
+    el.innerHTML = collabs.map(collabRowHtml).join("");
+    bindCollabRowEvents(el, repo.full_name);
+  }catch(err){
+    const note = err.isPermission ? " This usually needs admin access to the repository." : "";
+    el.innerHTML = '<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i><span>' + escapeHtml(err.message) + note + '</span></div>';
+  }
+}
+function collabRowHtml(c){
+  const perm = c.role_name || (c.permissions && Object.keys(c.permissions).find(k => c.permissions[k])) || "pull";
+  return '<div class="collab-row" data-collab="' + escapeHtml(c.login) + '">' +
+    '<img src="' + c.avatar_url + '" alt="">' +
+    '<div class="collab-main"><div class="collab-login">' + escapeHtml(c.login) + '</div></div>' +
+    '<select data-collab-perm="' + escapeHtml(c.login) + '">' +
+      ['pull','triage','push','maintain','admin'].map(p => '<option value="' + p + '"' + (p===perm?" selected":"") + '>' + (p==='pull'?'Read':p==='push'?'Write':p.charAt(0).toUpperCase()+p.slice(1)) + '</option>').join("") +
+    '</select>' +
+    '<button class="btn btn-sm btn-danger" data-collab-remove="' + escapeHtml(c.login) + '"><i class="fa-solid fa-user-minus"></i></button>' +
+  '</div>';
+}
+function bindCollabRowEvents(container, fullName){
+  $all("[data-collab-perm]", container).forEach(sel => sel.addEventListener("change", () => updateCollaboratorPermission(fullName, sel.dataset.collabPerm, sel.value)));
+  $all("[data-collab-remove]", container).forEach(btn => btn.addEventListener("click", () => removeCollaborator(fullName, btn.dataset.collabRemove)));
+}
+async function updateCollaboratorPermission(fullName, username, permission){
+  try{
+    await ghFetch("/repos/" + fullName + "/collaborators/" + encodeURIComponent(username), {
+      method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ permission })
+    });
+    toast("success", "Updated " + username + "'s access.");
+    logActivity("success", "Set " + username + " to " + permission + " on " + fullName);
+  }catch(err){
+    toast("error", err.message);
+    loadManageCollaborators();
+  }
+}
+function removeCollaborator(fullName, username){
+  openConfirmModal({
+    heading: "Remove collaborator",
+    body: "This will remove " + username + "'s access to " + fullName + ".",
+    onConfirm: async () => {
+      try{
+        await ghFetch("/repos/" + fullName + "/collaborators/" + encodeURIComponent(username), { method: "DELETE" });
+        toast("success", "Removed " + username + ".");
+        logActivity("success", "Removed collaborator " + username + " from " + fullName);
+        loadManageCollaborators();
+      }catch(err){ toast("error", err.message); }
+    }
+  });
+}
+async function addCollaborator(){
+  const repo = state.manageRepo;
+  if(!repo) return;
+  const username = $("#collabUsernameInput").value.trim();
+  const permission = $("#collabPermSelect").value;
+  const statusEl = $("#collabAddStatus");
+  if(!username){ statusEl.innerHTML = '<span style="color:var(--danger);">Enter a username first.</span>'; return; }
+  statusEl.innerHTML = '<span class="spinner"></span> Adding…';
+  try{
+    await ghFetch("/repos/" + repo.full_name + "/collaborators/" + encodeURIComponent(username), {
+      method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ permission })
+    });
+    statusEl.innerHTML = '<span style="color:var(--success);">Invitation sent / access granted.</span>';
+    toast("success", "Added " + username + " as a collaborator.");
+    logActivity("success", "Added collaborator " + username + " to " + repo.full_name);
+    $("#collabUsernameInput").value = "";
+    loadManageCollaborators();
+  }catch(err){
+    statusEl.innerHTML = '<span style="color:var(--danger);">' + escapeHtml(err.message) + '</span>';
+  }
 }
 async function refreshManagePagesPanel(){
   const repo = state.manageRepo;
@@ -2631,6 +3247,7 @@ function piRowHtml(it, type, fullName){
     '</div>' +
     '<div class="repo-actions">' +
       '<a class="btn btn-sm btn-ghost" href="' + it.html_url + '" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> View</a>' +
+      (type === "pulls" ? '<button class="btn btn-sm btn-ghost" data-review="' + it.number + '"><i class="fa-solid fa-magnifying-glass"></i> Review</button>' : '') +
       (it.state === "open" ? '<button class="btn btn-sm btn-danger" data-close="' + it.number + '"><i class="fa-solid fa-xmark"></i> ' + closeLabel + '</button>' : '') +
       (type === "pulls" && it.state === "open" ? '<button class="btn btn-sm btn-primary" data-merge="' + it.number + '"><i class="fa-solid fa-code-merge"></i> Merge</button>' : '') +
     '</div>' +
@@ -2639,6 +3256,141 @@ function piRowHtml(it, type, fullName){
 function bindPiRowEvents(container, fullName, type){
   $all("[data-close]", container).forEach(btn => btn.addEventListener("click", () => closePiItem(fullName, btn.dataset.close, type)));
   $all("[data-merge]", container).forEach(btn => btn.addEventListener("click", () => mergePr(fullName, btn.dataset.merge)));
+  $all("[data-review]", container).forEach(btn => btn.addEventListener("click", () => openReviewModal(fullName, btn.dataset.review)));
+}
+
+/* ===================== Inline PR Reviews ===================== */
+async function openReviewModal(fullName, number){
+  state.reviewComments = [];
+  $("#reviewModalTitle").textContent = "Review PR #" + number;
+  $("#reviewModalMeta").textContent = fullName;
+  $("#reviewBody").value = "";
+  $("#reviewEventSelect").value = "COMMENT";
+  $("#reviewSubmitStatus").textContent = "";
+  const filesEl = $("#reviewFilesBody");
+  filesEl.innerHTML = '<div class="loading-row"><span class="spinner"></span> Loading changed files…</div>';
+  $("#reviewModalBackdrop").classList.add("show");
+  $("#reviewModalBackdrop").dataset.fullName = fullName;
+  $("#reviewModalBackdrop").dataset.number = number;
+  try{
+    const files = await ghFetch("/repos/" + fullName + "/pulls/" + number + "/files?per_page=100");
+    state.reviewFiles = files;
+    if(!files.length){
+      filesEl.innerHTML = '<div class="empty-state"><i class="fa-regular fa-circle-question"></i><span>No file changes found.</span></div>';
+      return;
+    }
+    filesEl.innerHTML = files.map(f => reviewFileDiffHtml(f)).join("");
+    bindReviewDiffEvents(filesEl);
+    renderPendingComments();
+  }catch(err){
+    filesEl.innerHTML = '<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i><span>' + escapeHtml(err.message) + '</span></div>';
+  }
+}
+function reviewFileDiffHtml(f){
+  const statusBadge = f.status === "added" ? "badge-success" : f.status === "removed" ? "badge-danger" : "badge-warning";
+  const head = '<div class="diff-file-head"><strong>' + escapeHtml(f.filename) + '</strong>' +
+    ' <span class="badge ' + statusBadge + '">' + escapeHtml(f.status) + '</span>' +
+    ' <span class="diff-stat-add">+' + (f.additions||0) + '</span>' +
+    ' <span class="diff-stat-del">-' + (f.deletions||0) + '</span></div>';
+  if(!f.patch){
+    return '<div class="review-file">' + head + '<div class="diff-no-patch">No text diff available (binary file, removed, or too large). Add an overall comment below instead.</div></div>';
+  }
+  let newLine = 0, oldLine = 0;
+  const lines = f.patch.split("\n").map((line, idx) => {
+    let cls = "", clickable = false, side = "RIGHT", lineNum = null;
+    if(line.startsWith("@@")){
+      cls = "hunk";
+      const m = /@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/.exec(line);
+      if(m){ oldLine = parseInt(m[1],10)-1; newLine = parseInt(m[2],10)-1; }
+    } else if(line.startsWith("+") && !line.startsWith("+++")){
+      newLine++; cls = "add"; clickable = true; side = "RIGHT"; lineNum = newLine;
+    } else if(line.startsWith("-") && !line.startsWith("---")){
+      oldLine++; cls = "del"; clickable = true; side = "LEFT"; lineNum = oldLine;
+    } else if(!line.startsWith("\\")){
+      newLine++; oldLine++; clickable = true; side = "RIGHT"; lineNum = newLine;
+    }
+    const dataAttrs = clickable ? ' data-review-line="1" data-path="' + escapeHtml(f.filename) + '" data-side="' + side + '" data-line="' + lineNum + '"' : "";
+    return '<div class="diff-line' + (cls ? " " + cls : "") + (clickable ? " review-diff-line" : "") + '"' + dataAttrs + '>' + escapeHtml(line) + '</div>';
+  }).join("");
+  return '<div class="review-file" data-file="' + escapeHtml(f.filename) + '"><div class="diff-file-head" style="justify-content:space-between;">' + head.replace('<div class="diff-file-head">','') +
+    '</div><div class="diff-body">' + lines + '</div></div>';
+}
+function bindReviewDiffEvents(container){
+  $all("[data-review-line]", container).forEach(el => {
+    el.addEventListener("click", () => {
+      const path = el.dataset.path, side = el.dataset.side, line = parseInt(el.dataset.line,10);
+      openInlineCommentBox(el, path, side, line);
+    });
+  });
+}
+function openInlineCommentBox(lineEl, path, side, line){
+  const existing = lineEl.nextElementSibling;
+  if(existing && existing.classList.contains("review-comment-box")){ existing.remove(); return; }
+  $all(".review-comment-box", lineEl.closest(".review-file")).forEach(b => b.remove());
+  const box = document.createElement("div");
+  box.className = "review-comment-box";
+  box.innerHTML = '<textarea placeholder="Leave a comment on this line…"></textarea>' +
+    '<div class="modal-actions" style="margin-top:8px;">' +
+    '<button class="btn btn-ghost btn-sm" data-cancel-inline>Cancel</button>' +
+    '<button class="btn btn-primary btn-sm" data-add-inline>Add comment</button></div>';
+  lineEl.insertAdjacentElement("afterend", box);
+  box.querySelector("[data-cancel-inline]").addEventListener("click", () => box.remove());
+  box.querySelector("[data-add-inline]").addEventListener("click", () => {
+    const body = box.querySelector("textarea").value.trim();
+    if(!body){ toast("error","Write a comment first."); return; }
+    state.reviewComments.push({ path, line, side, body });
+    box.remove();
+    renderPendingComments();
+    toast("success","Comment queued. It is submitted with the review.");
+  });
+}
+function renderPendingComments(){
+  const el = $("#reviewPendingComments");
+  if(!state.reviewComments.length){
+    el.innerHTML = '';
+    el.style.display = "none";
+    return;
+  }
+  el.style.display = "block";
+  el.innerHTML = '<h4 style="margin:0 0 8px 0;font-size:.86rem;">Pending line comments (' + state.reviewComments.length + ')</h4>' +
+    state.reviewComments.map((c,i) => '<p class="review-comment-pending"><button class="remove-comment" data-remove-pending="' + i + '"><i class="fa-solid fa-xmark"></i></button>' +
+      '<strong>' + escapeHtml(c.path) + ':' + c.line + '</strong><br>' + escapeHtml(c.body) + '</p>').join("");
+  $all("[data-remove-pending]", el).forEach(btn => btn.addEventListener("click", () => {
+    state.reviewComments.splice(parseInt(btn.dataset.removePending,10), 1);
+    renderPendingComments();
+  }));
+}
+async function submitReview(){
+  const fullName = $("#reviewModalBackdrop").dataset.fullName;
+  const number = $("#reviewModalBackdrop").dataset.number;
+  const event = $("#reviewEventSelect").value;
+  const bodyText = $("#reviewBody").value.trim();
+  const statusEl = $("#reviewSubmitStatus");
+  if(event === "REQUEST_CHANGES" && !bodyText && !state.reviewComments.length){
+    statusEl.textContent = "Requesting changes needs a summary comment or at least one line comment.";
+    return;
+  }
+  statusEl.innerHTML = '<span class="spinner"></span> Submitting review…';
+  try{
+    const payload = { event, body: bodyText };
+    if(state.reviewComments.length){
+      payload.comments = state.reviewComments.map(c => ({ path: c.path, line: c.line, side: c.side, body: c.body }));
+    }
+    await ghFetch("/repos/" + fullName + "/pulls/" + number + "/reviews", {
+      method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload)
+    });
+    toast("success", "Review submitted on PR #" + number + ".");
+    logActivity("success", "Submitted a review on " + fullName + " #" + number);
+    closeReviewModal();
+    loadPullsOrIssues();
+  }catch(err){
+    statusEl.innerHTML = '<span style="color:var(--danger);">' + escapeHtml(err.message) + '</span>';
+  }
+}
+function closeReviewModal(){
+  $("#reviewModalBackdrop").classList.remove("show");
+  state.reviewComments = [];
+  state.reviewFiles = [];
 }
 async function closePiItem(fullName, number, type){
   openConfirmModal({
@@ -2697,6 +3449,605 @@ async function createPiItem(){
 }
 function updatePiBranchRowVisibility(){
   $("#piPrBranchRow").style.display = $("#piTypeSelect").value === "pulls" ? "grid" : "none";
+}
+
+/* ===================== Commits & Diff Viewer ===================== */
+async function populateCommitsBranchSelect(){
+  const fullName = $("#cmRepoSelect").value;
+  const sel = $("#cmBranchSelect");
+  if(!fullName){ sel.innerHTML = '<option value="">-</option>'; return; }
+  sel.innerHTML = '<option value="">Loading branches…</option>';
+  const repo = state.repos.find(r => r.full_name === fullName);
+  const defaultBranch = repo ? (repo.default_branch || "main") : "main";
+  try{
+    let branches = state.branchesCache[fullName];
+    if(!branches){
+      branches = await ghFetch("/repos/" + fullName + "/branches?per_page=100");
+      state.branchesCache[fullName] = branches;
+    }
+    if(!branches.length){ sel.innerHTML = '<option value="">No branches yet</option>'; return; }
+    sel.innerHTML = branches.map(b => '<option value="' + escapeHtml(b.name) + '"' + (b.name===defaultBranch?' selected':'') + '>' + escapeHtml(b.name) + '</option>').join("");
+  }catch(err){
+    sel.innerHTML = '<option value="' + escapeHtml(defaultBranch) + '">' + escapeHtml(defaultBranch) + '</option>';
+  }
+}
+async function loadCommits(reset){
+  const fullName = $("#cmRepoSelect").value;
+  const branch = $("#cmBranchSelect").value;
+  const el = $("#cmList");
+  const moreWrap = $("#cmLoadMoreWrap");
+  if(!fullName){ el.innerHTML = '<div class="empty-state"><i class="fa-solid fa-code-commit"></i><span>Select a repository to view its commit history.</span></div>'; moreWrap.style.display = "none"; return; }
+  if(reset !== false){ state.commitsPage = 1; el.innerHTML = '<div class="loading-row"><span class="spinner"></span> Loading…</div>'; }
+  try{
+    const params = "?per_page=30&page=" + state.commitsPage + (branch ? "&sha=" + encodeURIComponent(branch) : "");
+    const commits = await ghFetch("/repos/" + fullName + "/commits" + params);
+    state.commitsHasMore = commits.length === 30;
+    const rowsHtml = commits.map(c => commitRowHtml(c)).join("");
+    if(reset !== false){
+      if(!commits.length){ el.innerHTML = '<div class="empty-state"><i class="fa-regular fa-circle-question"></i><span>No commits found.</span></div>'; moreWrap.style.display = "none"; return; }
+      el.innerHTML = rowsHtml;
+    } else {
+      el.insertAdjacentHTML("beforeend", rowsHtml);
+    }
+    bindCommitRowEvents(el, fullName);
+    moreWrap.style.display = state.commitsHasMore ? "block" : "none";
+  }catch(err){
+    el.innerHTML = '<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i><span>' + escapeHtml(err.message) + '</span></div>';
+    moreWrap.style.display = "none";
+  }
+}
+function commitRowHtml(c){
+  const sha = c.sha.slice(0,7);
+  const authorName = (c.commit.author && c.commit.author.name) || "unknown";
+  const date = (c.commit.author && c.commit.author.date) || c.commit.committer && c.commit.committer.date;
+  const msg = (c.commit.message || "").split("\n")[0];
+  return '<div class="repo-item" data-sha="' + c.sha + '">' +
+    '<div class="repo-main">' +
+      '<div class="repo-name"><i class="fa-solid fa-code-commit"></i> ' + escapeHtml(msg) + '</div>' +
+      '<div class="repo-meta"><span><i class="fa-regular fa-user"></i> ' + escapeHtml(authorName) + '</span>' +
+      (date ? '<span><i class="fa-regular fa-clock"></i> ' + timeAgo(date) + '</span>' : '') +
+      '<span><code>' + escapeHtml(sha) + '</code></span></div>' +
+    '</div>' +
+    '<div class="repo-actions">' +
+      '<button class="btn btn-sm btn-primary" data-view-commit="' + c.sha + '"><i class="fa-solid fa-magnifying-glass"></i> View diff</button>' +
+      '<a class="btn btn-sm btn-ghost" href="' + c.html_url + '" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> View</a>' +
+    '</div>' +
+  '</div>';
+}
+function bindCommitRowEvents(container, fullName){
+  $all("[data-view-commit]", container).forEach(btn => btn.addEventListener("click", () => openCommitDetail(fullName, btn.dataset.viewCommit)));
+}
+async function openCommitDetail(fullName, sha){
+  $("#commitDetailSha").textContent = sha.slice(0,7);
+  $("#commitDetailMeta").textContent = fullName;
+  const bodyEl = $("#commitDetailBody");
+  bodyEl.innerHTML = '<div class="loading-row"><span class="spinner"></span> Loading commit…</div>';
+  $("#commitDetailBackdrop").classList.add("show");
+  try{
+    const data = await ghFetch("/repos/" + fullName + "/commits/" + sha);
+    const authorName = (data.commit.author && data.commit.author.name) || "unknown";
+    const date = (data.commit.author && data.commit.author.date) || "";
+    $("#commitDetailMeta").innerHTML = escapeHtml(fullName) + ' &middot; ' + escapeHtml(authorName) + (date ? ' &middot; ' + timeAgo(date) : '') +
+      ' &middot; <span class="diff-stat-add">+' + (data.stats ? data.stats.additions : 0) + '</span> <span class="diff-stat-del">-' + (data.stats ? data.stats.deletions : 0) + '</span>';
+    const msgHtml = '<p style="white-space:pre-wrap;margin:0 0 16px 0;">' + escapeHtml(data.commit.message || "") + '</p>';
+    const files = data.files || [];
+    if(!files.length){
+      bodyEl.innerHTML = msgHtml + '<div class="empty-state"><i class="fa-regular fa-circle-question"></i><span>No file changes in this commit.</span></div>';
+      return;
+    }
+    bodyEl.innerHTML = msgHtml + files.map(f => fileDiffHtml(f)).join("");
+  }catch(err){
+    bodyEl.innerHTML = '<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i><span>' + escapeHtml(err.message) + '</span></div>';
+  }
+}
+function fileDiffHtml(f){
+  const statusBadge = f.status === "added" ? "badge-success" : f.status === "removed" ? "badge-danger" : "badge-warning";
+  const head = '<div class="diff-file-head"><strong>' + escapeHtml(f.filename) + '</strong>' +
+    ' <span class="badge ' + statusBadge + '">' + escapeHtml(f.status) + '</span>' +
+    ' <span class="diff-stat-add">+' + (f.additions||0) + '</span>' +
+    ' <span class="diff-stat-del">-' + (f.deletions||0) + '</span></div>';
+  if(!f.patch){
+    return '<div class="diff-file">' + head + '<div class="diff-no-patch">No text diff available (binary file or too large).</div></div>';
+  }
+  const lines = f.patch.split("\n").map(line => {
+    let cls = "";
+    if(line.startsWith("@@")) cls = "hunk";
+    else if(line.startsWith("+") && !line.startsWith("+++")) cls = "add";
+    else if(line.startsWith("-") && !line.startsWith("---")) cls = "del";
+    return '<div class="diff-line' + (cls ? " " + cls : "") + '">' + escapeHtml(line) + '</div>';
+  }).join("");
+  return '<div class="diff-file">' + head + '<div class="diff-body">' + lines + '</div></div>';
+}
+function closeCommitDetailModal(){
+  $("#commitDetailBackdrop").classList.remove("show");
+}
+
+/* ===================== Branch Management & Comparison ===================== */
+async function loadBranchesPage(){
+  const fullName = $("#brRepoSelect").value;
+  const el = $("#brList");
+  if(!fullName){
+    el.innerHTML = '<div class="empty-state"><i class="fa-solid fa-code-branch"></i><span>Select a repository to view its branches.</span></div>';
+    $("#brNewBase").innerHTML = ""; $("#brCompareBase").innerHTML = ""; $("#brCompareHead").innerHTML = "";
+    return;
+  }
+  el.innerHTML = '<div class="loading-row"><span class="spinner"></span> Loading…</div>';
+  try{
+    const branches = await ghFetch("/repos/" + fullName + "/branches?per_page=100");
+    state.branchesCache[fullName] = branches;
+    const repo = state.repos.find(r => r.full_name === fullName);
+    const defaultBranch = repo ? repo.default_branch : "";
+    if(!branches.length){ el.innerHTML = '<div class="empty-state"><i class="fa-regular fa-circle-question"></i><span>No branches found.</span></div>'; }
+    else {
+      el.innerHTML = branches.map(b => {
+        const isDefault = b.name === defaultBranch;
+        return '<div class="repo-item" data-branch="' + escapeHtml(b.name) + '">' +
+          '<div class="repo-main"><div class="repo-name"><i class="fa-solid fa-code-branch"></i> ' + escapeHtml(b.name) +
+          (isDefault ? ' <span class="badge badge-success">default</span>' : '') + '</div>' +
+          '<div class="repo-meta"><span><code>' + escapeHtml(b.commit.sha.slice(0,7)) + '</code></span>' +
+          (b.protected ? '<span><i class="fa-solid fa-lock"></i> protected</span>' : '') + '</div></div>' +
+          '<div class="repo-actions">' +
+          (isDefault ? '' : '<button class="btn btn-sm btn-danger" data-delete-branch="' + escapeHtml(b.name) + '"><i class="fa-solid fa-trash"></i> Delete</button>') +
+          '</div></div>';
+      }).join("");
+      $all("[data-delete-branch]", el).forEach(btn => btn.addEventListener("click", () => confirmDeleteBranch(fullName, btn.dataset.deleteBranch)));
+    }
+    const optsHtml = branches.map(b => '<option value="' + escapeHtml(b.name) + '"' + (b.name===defaultBranch?' selected':'') + '>' + escapeHtml(b.name) + '</option>').join("");
+    $("#brNewBase").innerHTML = optsHtml;
+    $("#brCompareBase").innerHTML = optsHtml;
+    $("#brCompareHead").innerHTML = optsHtml;
+  }catch(err){
+    el.innerHTML = '<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i><span>' + escapeHtml(err.message) + '</span></div>';
+  }
+}
+function confirmDeleteBranch(fullName, branchName){
+  openConfirmModal({
+    heading: "Delete branch",
+    body: 'This will permanently delete the branch "' + branchName + '" from ' + fullName + '. This cannot be undone.',
+    onConfirm: async () => {
+      try{
+        await ghFetch("/repos/" + fullName + "/git/refs/heads/" + encodeURIComponent(branchName), { method: "DELETE" });
+        delete state.branchesCache[fullName];
+        toast("success", "Deleted branch " + branchName);
+        logActivity("success", "Deleted branch " + branchName + " on " + fullName);
+        loadBranchesPage();
+      }catch(err){
+        toast("error", err.message);
+        logActivity("error", "Failed to delete branch " + branchName + ": " + err.message);
+      }
+    }
+  });
+}
+async function createBranch(){
+  const fullName = $("#brRepoSelect").value;
+  const name = $("#brNewName").value.trim();
+  const base = $("#brNewBase").value;
+  const statusEl = $("#brCreateStatus");
+  if(!fullName){ toast("error","Select a repository first."); return; }
+  if(!name){ statusEl.textContent = "Branch name is required."; return; }
+  if(!base){ statusEl.textContent = "Base branch is required."; return; }
+  statusEl.innerHTML = '<span class="spinner"></span> Creating…';
+  try{
+    const baseBranch = await ghFetch("/repos/" + fullName + "/branches/" + encodeURIComponent(base));
+    await ghFetch("/repos/" + fullName + "/git/refs", {
+      method: "POST", headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({ ref: "refs/heads/" + name, sha: baseBranch.commit.sha })
+    });
+    statusEl.textContent = "Branch created.";
+    toast("success", "Created branch " + name);
+    logActivity("success", "Created branch " + name + " on " + fullName);
+    $("#brNewName").value = "";
+    delete state.branchesCache[fullName];
+    loadBranchesPage();
+  }catch(err){
+    statusEl.textContent = "";
+    toast("error", err.message);
+    logActivity("error", "Failed to create branch " + name + ": " + err.message);
+  }
+}
+async function compareBranches(){
+  const fullName = $("#brRepoSelect").value;
+  const base = $("#brCompareBase").value;
+  const head = $("#brCompareHead").value;
+  const el = $("#brCompareResult");
+  if(!fullName || !base || !head){ toast("error","Select a repository, base and head branch first."); return; }
+  el.innerHTML = '<div class="loading-row"><span class="spinner"></span> Comparing…</div>';
+  try{
+    const data = await ghFetch("/repos/" + fullName + "/compare/" + encodeURIComponent(base) + "..." + encodeURIComponent(head));
+    const commits = data.commits || [];
+    const summary = '<p><strong>' + escapeHtml(head) + '</strong> is <span class="diff-stat-add">' + data.ahead_by + ' ahead</span> and <span class="diff-stat-del">' + data.behind_by + ' behind</span> <strong>' + escapeHtml(base) + '</strong>. Status: <span class="badge badge-' + (data.status==="identical"?"success":data.status==="diverged"?"warning":"success") + '">' + escapeHtml(data.status) + '</span></p>';
+    if(!commits.length){
+      el.innerHTML = summary + '<div class="empty-state"><i class="fa-regular fa-circle-check"></i><span>No distinct commits.</span></div>';
+      return;
+    }
+    el.innerHTML = summary + commits.map(c => {
+      const msg = (c.commit.message || "").split("\n")[0];
+      const authorName = (c.commit.author && c.commit.author.name) || "unknown";
+      return '<div class="repo-item"><div class="repo-main"><div class="repo-name"><i class="fa-solid fa-code-commit"></i> ' + escapeHtml(msg) + '</div>' +
+        '<div class="repo-meta"><span><i class="fa-regular fa-user"></i> ' + escapeHtml(authorName) + '</span><span><code>' + escapeHtml(c.sha.slice(0,7)) + '</code></span></div></div>' +
+        '<div class="repo-actions"><a class="btn btn-sm btn-ghost" href="' + c.html_url + '" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> View</a></div></div>';
+    }).join("");
+  }catch(err){
+    el.innerHTML = '<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i><span>' + escapeHtml(err.message) + '</span></div>';
+  }
+}
+
+/* ===================== Releases & Tags ===================== */
+async function loadReleases(){
+  const fullName = $("#relRepoSelect").value;
+  const el = $("#relList");
+  if(!fullName){ el.innerHTML = '<div class="empty-state"><i class="fa-solid fa-tag"></i><span>Select a repository to view its releases.</span></div>'; return; }
+  el.innerHTML = '<div class="loading-row"><span class="spinner"></span> Loading…</div>';
+  try{
+    const releases = await ghFetch("/repos/" + fullName + "/releases?per_page=50");
+    if(!releases.length){ el.innerHTML = '<div class="empty-state"><i class="fa-regular fa-circle-question"></i><span>No releases yet.</span></div>'; return; }
+    el.innerHTML = releases.map(r => releaseRowHtml(r)).join("");
+    bindReleaseRowEvents(el, fullName, releases);
+  }catch(err){
+    el.innerHTML = '<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i><span>' + escapeHtml(err.message) + '</span></div>';
+  }
+}
+function releaseRowHtml(r){
+  const badges = (r.draft ? '<span class="badge badge-warning">Draft</span>' : '') + (r.prerelease ? ' <span class="badge badge-warning">Pre-release</span>' : (!r.draft ? ' <span class="badge badge-success">Published</span>' : ''));
+  return '<div class="repo-item" data-release="' + r.id + '">' +
+    '<div class="repo-main"><div class="repo-name"><i class="fa-solid fa-tag"></i> ' + escapeHtml(r.name || r.tag_name) + ' ' + badges + '</div>' +
+    '<div class="repo-meta"><span><code>' + escapeHtml(r.tag_name) + '</code></span>' +
+    (r.published_at ? '<span><i class="fa-regular fa-clock"></i> ' + timeAgo(r.published_at) + '</span>' : '') + '</div></div>' +
+    '<div class="repo-actions">' +
+      '<a class="btn btn-sm btn-ghost" href="' + r.html_url + '" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> View</a>' +
+      '<button class="btn btn-sm btn-ghost" data-edit-release="' + r.id + '"><i class="fa-solid fa-pen"></i> Edit</button>' +
+      '<button class="btn btn-sm btn-danger" data-delete-release="' + r.id + '"><i class="fa-solid fa-trash"></i> Delete</button>' +
+    '</div></div>';
+}
+function bindReleaseRowEvents(container, fullName, releases){
+  $all("[data-edit-release]", container).forEach(btn => btn.addEventListener("click", () => editRelease(fullName, releases.find(r => String(r.id)===btn.dataset.editRelease))));
+  $all("[data-delete-release]", container).forEach(btn => btn.addEventListener("click", () => confirmDeleteRelease(fullName, btn.dataset.deleteRelease, releases.find(r => String(r.id)===btn.dataset.deleteRelease))));
+}
+function editRelease(fullName, release){
+  if(!release) return;
+  openPromptModal({
+    heading: "Edit release title",
+    body: 'Rename the release for tag "' + release.tag_name + '". Use Releases list to change notes via GitHub directly for longer edits.',
+    value: release.name || release.tag_name,
+    onConfirm: async (newTitle) => {
+      if(!newTitle) return;
+      try{
+        await ghFetch("/repos/" + fullName + "/releases/" + release.id, {
+          method: "PATCH", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ name: newTitle })
+        });
+        toast("success", "Release updated.");
+        logActivity("success", "Updated release " + release.tag_name + " on " + fullName);
+        loadReleases();
+      }catch(err){
+        toast("error", err.message);
+        logActivity("error", "Failed to update release: " + err.message);
+      }
+    }
+  });
+}
+function confirmDeleteRelease(fullName, releaseId, release){
+  openConfirmModal({
+    heading: "Delete release",
+    body: 'This will permanently delete the release "' + (release ? (release.name||release.tag_name) : releaseId) + '" from ' + fullName + '. The underlying tag is not removed.',
+    onConfirm: async () => {
+      try{
+        await ghFetch("/repos/" + fullName + "/releases/" + releaseId, { method: "DELETE" });
+        toast("success", "Deleted release.");
+        logActivity("success", "Deleted release on " + fullName);
+        loadReleases();
+      }catch(err){
+        toast("error", err.message);
+        logActivity("error", "Failed to delete release: " + err.message);
+      }
+    }
+  });
+}
+async function createRelease(){
+  const fullName = $("#relRepoSelect").value;
+  const tag = $("#relNewTag").value.trim();
+  const title = $("#relNewTitle").value.trim();
+  const body = $("#relNewBody").value;
+  const draft = $("#relNewDraft").checked;
+  const prerelease = $("#relNewPrerelease").checked;
+  const statusEl = $("#relCreateStatus");
+  if(!fullName){ toast("error","Select a repository first."); return; }
+  if(!tag){ statusEl.textContent = "Tag name is required."; return; }
+  statusEl.innerHTML = '<span class="spinner"></span> Creating…';
+  try{
+    await ghFetch("/repos/" + fullName + "/releases", {
+      method: "POST", headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({ tag_name: tag, name: title || tag, body, draft, prerelease })
+    });
+    statusEl.textContent = "Release created.";
+    toast("success", "Release " + tag + " created.");
+    logActivity("success", "Created release " + tag + " on " + fullName);
+    $("#relNewTag").value=""; $("#relNewTitle").value=""; $("#relNewBody").value=""; $("#relNewDraft").checked=false; $("#relNewPrerelease").checked=false;
+    loadReleases();
+  }catch(err){
+    statusEl.textContent = "";
+    toast("error", err.message);
+    logActivity("error", "Failed to create release " + tag + ": " + err.message);
+  }
+}
+async function loadTags(){
+  const fullName = $("#relRepoSelect").value;
+  const el = $("#tagList");
+  if(!fullName){ el.innerHTML = '<div class="empty-state"><i class="fa-solid fa-tags"></i><span>Select a repository to view its tags.</span></div>'; return; }
+  el.innerHTML = '<div class="loading-row"><span class="spinner"></span> Loading…</div>';
+  try{
+    const tags = await ghFetch("/repos/" + fullName + "/tags?per_page=50");
+    if(!tags.length){ el.innerHTML = '<div class="empty-state"><i class="fa-regular fa-circle-question"></i><span>No tags yet.</span></div>'; return; }
+    el.innerHTML = tags.map(t => '<div class="repo-item"><div class="repo-main"><div class="repo-name"><i class="fa-solid fa-tag"></i> ' + escapeHtml(t.name) + '</div>' +
+      '<div class="repo-meta"><span><code>' + escapeHtml(t.commit.sha.slice(0,7)) + '</code></span></div></div>' +
+      '<div class="repo-actions"><button class="btn btn-sm btn-danger" data-delete-tag="' + escapeHtml(t.name) + '"><i class="fa-solid fa-trash"></i> Delete</button></div></div>').join("");
+    $all("[data-delete-tag]", el).forEach(btn => btn.addEventListener("click", () => confirmDeleteTag(fullName, btn.dataset.deleteTag)));
+  }catch(err){
+    el.innerHTML = '<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i><span>' + escapeHtml(err.message) + '</span></div>';
+  }
+}
+function confirmDeleteTag(fullName, tagName){
+  openConfirmModal({
+    heading: "Delete tag",
+    body: 'This will permanently delete the tag "' + tagName + '" from ' + fullName + '. This cannot be undone.',
+    onConfirm: async () => {
+      try{
+        await ghFetch("/repos/" + fullName + "/git/refs/tags/" + encodeURIComponent(tagName), { method: "DELETE" });
+        toast("success", "Deleted tag " + tagName);
+        logActivity("success", "Deleted tag " + tagName + " on " + fullName);
+        loadTags();
+      }catch(err){
+        toast("error", err.message);
+        logActivity("error", "Failed to delete tag " + tagName + ": " + err.message);
+      }
+    }
+  });
+}
+async function createTag(){
+  const fullName = $("#relRepoSelect").value;
+  const name = $("#tagNewName").value.trim();
+  const ref = $("#tagNewRef").value.trim() || (state.repos.find(r=>r.full_name===fullName)||{}).default_branch || "main";
+  const statusEl = $("#tagCreateStatus");
+  if(!fullName){ toast("error","Select a repository first."); return; }
+  if(!name){ statusEl.textContent = "Tag name is required."; return; }
+  statusEl.innerHTML = '<span class="spinner"></span> Creating…';
+  try{
+    let sha = ref;
+    if(!/^[0-9a-f]{7,40}$/i.test(ref)){
+      const branchInfo = await ghFetch("/repos/" + fullName + "/branches/" + encodeURIComponent(ref));
+      sha = branchInfo.commit.sha;
+    }
+    await ghFetch("/repos/" + fullName + "/git/refs", {
+      method: "POST", headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({ ref: "refs/tags/" + name, sha })
+    });
+    statusEl.textContent = "Tag created.";
+    toast("success", "Created tag " + name);
+    logActivity("success", "Created tag " + name + " on " + fullName);
+    $("#tagNewName").value=""; $("#tagNewRef").value="";
+    loadTags();
+  }catch(err){
+    statusEl.textContent = "";
+    toast("error", err.message);
+    logActivity("error", "Failed to create tag " + name + ": " + err.message);
+  }
+}
+
+/* ===================== Gists ===================== */
+function initGistsPage(){
+  if(!$("#gistNewFiles").children.length) addGistFileRow();
+  loadGists();
+}
+function addGistFileRow(filename, content){
+  const idx = state.gistNewFileCount++;
+  const wrap = document.createElement("div");
+  wrap.className = "gist-file-row";
+  wrap.dataset.fileIdx = idx;
+  wrap.innerHTML = '<div class="gist-file-row-head"><input type="text" class="gist-file-name" placeholder="filename.txt" value="' + escapeHtml(filename||"") + '">' +
+    '<button class="btn btn-sm btn-ghost gist-file-remove" title="Remove file"><i class="fa-solid fa-xmark"></i></button></div>' +
+    '<textarea class="gist-file-content" placeholder="File content…">' + escapeHtml(content||"") + '</textarea>';
+  wrap.querySelector(".gist-file-remove").addEventListener("click", () => {
+    if($("#gistNewFiles").children.length > 1) wrap.remove();
+    else toast("info","A gist needs at least one file.");
+  });
+  $("#gistNewFiles").appendChild(wrap);
+}
+async function loadGists(){
+  const el = $("#gistList");
+  if(!state.token){ el.innerHTML = '<div class="empty-state"><i class="fa-solid fa-code"></i><span>Connect to GitHub to view your gists.</span></div>'; return; }
+  el.innerHTML = '<div class="loading-row"><span class="spinner"></span> Loading…</div>';
+  try{
+    const gists = await ghFetch("/gists?per_page=50");
+    state.gistsLoaded = gists;
+    if(!gists.length){ el.innerHTML = '<div class="empty-state"><i class="fa-regular fa-circle-question"></i><span>You do not have any gists yet.</span></div>'; return; }
+    el.innerHTML = gists.map(g => gistRowHtml(g)).join("");
+    bindGistRowEvents(el);
+  }catch(err){
+    el.innerHTML = '<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i><span>' + escapeHtml(err.message) + '</span></div>';
+  }
+}
+function gistRowHtml(g){
+  const fileNames = Object.keys(g.files || {});
+  return '<div class="repo-item" data-gist="' + g.id + '">' +
+    '<div class="repo-main"><div class="repo-name"><i class="fa-solid fa-code"></i> ' + escapeHtml(g.description || "(no description)") +
+    (g.public ? ' <span class="badge badge-success">Public</span>' : ' <span class="badge badge-warning">Secret</span>') + '</div>' +
+    '<div class="repo-desc">' + escapeHtml(fileNames.join(", ")) + '</div>' +
+    '<div class="repo-meta"><span><i class="fa-regular fa-clock"></i> ' + timeAgo(g.updated_at) + '</span></div></div>' +
+    '<div class="repo-actions">' +
+      '<a class="btn btn-sm btn-ghost" href="' + g.html_url + '" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> View</a>' +
+      '<button class="btn btn-sm btn-ghost" data-edit-gist="' + g.id + '"><i class="fa-solid fa-pen"></i> Edit</button>' +
+      '<button class="btn btn-sm btn-danger" data-delete-gist="' + g.id + '"><i class="fa-solid fa-trash"></i> Delete</button>' +
+    '</div></div>';
+}
+function bindGistRowEvents(container){
+  $all("[data-edit-gist]", container).forEach(btn => btn.addEventListener("click", () => loadGistIntoEditor(btn.dataset.editGist)));
+  $all("[data-delete-gist]", container).forEach(btn => btn.addEventListener("click", () => confirmDeleteGist(btn.dataset.deleteGist)));
+}
+function loadGistIntoEditor(gistId){
+  const gist = state.gistsLoaded.find(g => g.id === gistId);
+  if(!gist) return;
+  $("#gistNewDesc").value = gist.description || "";
+  $("#gistNewPublic").checked = !!gist.public;
+  $("#gistNewFiles").innerHTML = "";
+  Object.keys(gist.files).forEach(fname => addGistFileRow(fname, gist.files[fname].content || ""));
+  $("#gistCreateBtn").dataset.editingGist = gistId;
+  $("#gistCreateBtn").innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save Changes';
+  $("#page-gists").scrollIntoView({behavior:"smooth", block:"start"});
+}
+function resetGistEditor(){
+  delete $("#gistCreateBtn").dataset.editingGist;
+  $("#gistCreateBtn").innerHTML = '<i class="fa-solid fa-plus"></i> Create Gist';
+  $("#gistNewDesc").value = "";
+  $("#gistNewPublic").checked = false;
+  $("#gistNewFiles").innerHTML = "";
+  addGistFileRow();
+}
+function confirmDeleteGist(gistId){
+  openConfirmModal({
+    heading: "Delete gist",
+    body: "This will permanently delete this gist. This cannot be undone.",
+    onConfirm: async () => {
+      try{
+        await ghFetch("/gists/" + gistId, { method: "DELETE" });
+        toast("success", "Deleted gist.");
+        logActivity("success", "Deleted a gist");
+        loadGists();
+      }catch(err){
+        toast("error", err.message);
+        logActivity("error", "Failed to delete gist: " + err.message);
+      }
+    }
+  });
+}
+async function saveGist(){
+  const desc = $("#gistNewDesc").value.trim();
+  const isPublic = $("#gistNewPublic").checked;
+  const rows = $all(".gist-file-row", $("#gistNewFiles"));
+  const statusEl = $("#gistCreateStatus");
+  const files = {};
+  for(const row of rows){
+    const name = row.querySelector(".gist-file-name").value.trim();
+    const content = row.querySelector(".gist-file-content").value;
+    if(!name) continue;
+    files[name] = { content: content || " " };
+  }
+  if(!Object.keys(files).length){ statusEl.textContent = "At least one file with a filename is required."; return; }
+  const editingGist = $("#gistCreateBtn").dataset.editingGist;
+  statusEl.innerHTML = '<span class="spinner"></span> Saving…';
+  try{
+    if(editingGist){
+      await ghFetch("/gists/" + editingGist, {
+        method: "PATCH", headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({ description: desc, files })
+      });
+      statusEl.textContent = "Gist updated.";
+      toast("success", "Gist updated.");
+      logActivity("success", "Updated a gist");
+    } else {
+      await ghFetch("/gists", {
+        method: "POST", headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({ description: desc, public: isPublic, files })
+      });
+      statusEl.textContent = "Gist created.";
+      toast("success", "Gist created.");
+      logActivity("success", "Created a gist");
+    }
+    resetGistEditor();
+    loadGists();
+  }catch(err){
+    statusEl.textContent = "";
+    toast("error", err.message);
+    logActivity("error", "Failed to save gist: " + err.message);
+  }
+}
+
+/* ===================== Notifications ===================== */
+function initNotificationsPage(){
+  const warnEl = $("#notifScopeWarning");
+  if(state.tokenType === "fine-grained"){
+    warnEl.style.display = "block";
+    warnEl.innerHTML = '<div class="card" style="border-color:var(--warning);"><p class="hint mt-0" style="color:var(--text);"><i class="fa-solid fa-triangle-exclamation" style="color:var(--warning);"></i> ' +
+      'Fine-grained personal access tokens do not currently support the Notifications API. To use this page, connect with a <strong>classic token</strong> that has the <code>notifications</code> scope. ' +
+      '<a href="https://github.com/settings/tokens" target="_blank" rel="noopener">Create a classic token &rarr;</a></p></div>';
+    $("#notifList").innerHTML = '<div class="empty-state"><i class="fa-solid fa-bell-slash"></i><span>Connect with a classic token to use notifications.</span></div>';
+    return;
+  }
+  warnEl.style.display = "none";
+  warnEl.innerHTML = "";
+  loadNotifications();
+}
+async function loadNotifications(){
+  const el = $("#notifList");
+  if(!state.token){ el.innerHTML = '<div class="empty-state"><i class="fa-solid fa-bell"></i><span>Connect to GitHub to view your notifications.</span></div>'; return; }
+  if(state.tokenType === "fine-grained") return;
+  const showAll = $("#notifShowAll").checked;
+  el.innerHTML = '<div class="loading-row"><span class="spinner"></span> Loading…</div>';
+  try{
+    const notifs = await ghFetch("/notifications?per_page=50" + (showAll ? "&all=true" : ""));
+    if(!notifs.length){ el.innerHTML = '<div class="empty-state"><i class="fa-regular fa-circle-check"></i><span>No notifications to show.</span></div>'; return; }
+    el.innerHTML = notifs.map(n => notifRowHtml(n)).join("");
+    bindNotifRowEvents(el);
+  }catch(err){
+    if(err.isPermission || err.status === 403){
+      el.innerHTML = '<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i><span>Your token does not have permission to read notifications. Use a classic personal access token with the <code>notifications</code> scope. <a href="https://github.com/settings/tokens" target="_blank" rel="noopener">Create one &rarr;</a></span></div>';
+    } else {
+      el.innerHTML = '<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i><span>' + escapeHtml(err.message) + '</span></div>';
+    }
+  }
+}
+function notifHtmlUrlFromSubjectUrl(apiUrl, repoHtmlUrl){
+  if(!apiUrl) return repoHtmlUrl;
+  // Map an API url like .../repos/{o}/{r}/issues/5 or /pulls/5 or /commits/{sha} to its html_url equivalent.
+  const m = /\/repos\/([^\/]+)\/([^\/]+)\/(issues|pulls|commits)\/(.+)$/.exec(apiUrl);
+  if(!m) return repoHtmlUrl;
+  const [, owner, repo, kind, id] = m;
+  if(kind === "pulls") return "https://github.com/" + owner + "/" + repo + "/pull/" + id;
+  if(kind === "issues") return "https://github.com/" + owner + "/" + repo + "/issues/" + id;
+  if(kind === "commits") return "https://github.com/" + owner + "/" + repo + "/commit/" + id;
+  return repoHtmlUrl;
+}
+function notifRowHtml(n){
+  const repoHtmlUrl = n.repository ? n.repository.html_url : "#";
+  const link = notifHtmlUrlFromSubjectUrl(n.subject && n.subject.url, repoHtmlUrl);
+  const typeIcon = n.subject && n.subject.type === "PullRequest" ? "fa-code-pull-request" : n.subject && n.subject.type === "Issue" ? "fa-circle-exclamation" : n.subject && n.subject.type === "Commit" ? "fa-code-commit" : n.subject && n.subject.type === "Release" ? "fa-tag" : "fa-bell";
+  return '<div class="notif-item' + (n.unread ? ' unread' : '') + '" data-thread="' + n.id + '">' +
+    '<div class="notif-icon"><i class="fa-solid ' + typeIcon + '"></i></div>' +
+    '<div class="repo-main"><div class="repo-name">' + escapeHtml(n.subject ? n.subject.title : "Notification") +
+    (n.unread ? ' <span class="badge badge-warning">Unread</span>' : '') + '</div>' +
+    '<div class="repo-meta"><span><i class="fa-solid fa-code-branch"></i> ' + escapeHtml(n.repository ? n.repository.full_name : "") + '</span>' +
+    '<span>' + escapeHtml(n.reason) + '</span>' +
+    '<span><i class="fa-regular fa-clock"></i> ' + timeAgo(n.updated_at) + '</span></div></div>' +
+    '<div class="repo-actions">' +
+      '<a class="btn btn-sm btn-ghost" href="' + link + '" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> Open</a>' +
+      (n.unread ? '<button class="btn btn-sm btn-primary" data-mark-read="' + n.id + '"><i class="fa-solid fa-check"></i> Mark read</button>' : '') +
+    '</div></div>';
+}
+function bindNotifRowEvents(container){
+  $all("[data-mark-read]", container).forEach(btn => btn.addEventListener("click", () => markNotificationRead(btn.dataset.markRead)));
+}
+async function markNotificationRead(threadId){
+  try{
+    await ghFetch("/notifications/threads/" + threadId, { method: "PATCH" });
+    toast("success", "Marked as read.");
+    loadNotifications();
+  }catch(err){
+    toast("error", err.message);
+  }
+}
+async function markAllNotificationsRead(){
+  openConfirmModal({
+    heading: "Mark all as read",
+    body: "This will mark all of your GitHub notifications as read.",
+    onConfirm: async () => {
+      try{
+        await ghFetch("/notifications", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({}) });
+        toast("success", "All notifications marked as read.");
+        logActivity("success", "Marked all notifications as read");
+        loadNotifications();
+      }catch(err){
+        toast("error", err.message);
+      }
+    }
+  });
 }
 
 /* ===================== Actions / Workflows ===================== */
@@ -3269,6 +4620,8 @@ function init(){
   initTheme();
   renderActivity();
   renderDisconnectedUI();
+  wireMarkdownToggle("piNewBody", "piNewBodyPreview", "piNewBodyPreviewBtn");
+  wireMarkdownToggle("relNewBody", "relNewBodyPreview", "relNewBodyPreviewBtn");
   populateUploadRepoSelect();
   loadCopilotSettings();
   loadCopilotChat();
@@ -3288,6 +4641,9 @@ function init(){
     const draftFine = localStorage.getItem(STORAGE_DRAFT_FINE_KEY);
     if(draftFine && !(persisted === "1" && savedToken)){ $("#patInput").value = draftFine; }
   }catch(e){}
+
+  // Org/account switcher
+  $("#orgSwitcherSelect").addEventListener("change", (e) => switchAccountContext(e.target.value));
 
   // Nav
   $all(".nav-item").forEach(btn => btn.addEventListener("click", () => gotoPage(btn.dataset.page)));
@@ -3487,6 +4843,36 @@ function init(){
   $("#piCreateBtn").addEventListener("click", createPiItem);
   updatePiBranchRowVisibility();
 
+  // Commits & Diff Viewer
+  $("#cmRepoSelect").addEventListener("change", async () => { await populateCommitsBranchSelect(); loadCommits(true); });
+  $("#cmBranchSelect").addEventListener("change", () => loadCommits(true));
+  $("#cmRefreshBtn").addEventListener("click", () => loadCommits(true));
+  $("#cmLoadMoreBtn").addEventListener("click", () => { state.commitsPage++; loadCommits(false); });
+  $("#commitDetailCloseBtn").addEventListener("click", closeCommitDetailModal);
+  $("#commitDetailBackdrop").addEventListener("click", (e) => { if(e.target.id === "commitDetailBackdrop") closeCommitDetailModal(); });
+
+  // Branches
+  $("#brRepoSelect").addEventListener("change", loadBranchesPage);
+  $("#brRefreshBtn").addEventListener("click", loadBranchesPage);
+  $("#brCreateBtn").addEventListener("click", createBranch);
+  $("#brCompareBtn").addEventListener("click", compareBranches);
+
+  // Releases & Tags
+  $("#relRepoSelect").addEventListener("change", () => { loadReleases(); loadTags(); });
+  $("#relRefreshBtn").addEventListener("click", () => { loadReleases(); loadTags(); });
+  $("#relCreateBtn").addEventListener("click", createRelease);
+  $("#tagCreateBtn").addEventListener("click", createTag);
+
+  // Gists
+  $("#gistRefreshBtn").addEventListener("click", loadGists);
+  $("#gistAddFileBtn").addEventListener("click", () => addGistFileRow());
+  $("#gistCreateBtn").addEventListener("click", saveGist);
+
+  // Notifications
+  $("#notifRefreshBtn").addEventListener("click", loadNotifications);
+  $("#notifShowAll").addEventListener("change", loadNotifications);
+  $("#notifMarkAllBtn").addEventListener("click", markAllNotificationsRead);
+
   // Actions / Workflows
   $("#actRepoSelect").addEventListener("change", () => { loadWorkflows(); loadActionsVariables(); });
   $("#actRefreshBtn").addEventListener("click", () => { loadWorkflows(); loadActionsVariables(); });
@@ -3534,7 +4920,7 @@ function init(){
     if(cb) await cb();
   });
   $("#confirmModalBackdrop").addEventListener("click", (e) => { if(e.target.id === "confirmModalBackdrop") closeConfirmModal(); });
-  document.addEventListener("keydown", (e) => { if(e.key === "Escape"){ closeConfirmModal(); closePromptModal(); } });
+  document.addEventListener("keydown", (e) => { if(e.key === "Escape"){ closeConfirmModal(); closePromptModal(); closeCommitDetailModal(); } });
 
   // Prompt modal
   $("#promptCancelBtn").addEventListener("click", closePromptModal);
@@ -3547,9 +4933,20 @@ function init(){
   $("#promptModalInput").addEventListener("keydown", (e) => { if(e.key === "Enter") $("#promptOkBtn").click(); });
   $("#promptModalBackdrop").addEventListener("click", (e) => { if(e.target.id === "promptModalBackdrop") closePromptModal(); });
 
+  // Review modal
+  $("#reviewModalCloseBtn").addEventListener("click", closeReviewModal);
+  $("#reviewModalBackdrop").addEventListener("click", (e) => { if(e.target.id === "reviewModalBackdrop") closeReviewModal(); });
+  $("#reviewSubmitBtn").addEventListener("click", submitReview);
+
   // Manage Repo modal
   $("#manageRepoCloseBtn").addEventListener("click", closeManageRepoModal);
   $("#manageRepoBackdrop").addEventListener("click", (e) => { if(e.target.id === "manageRepoBackdrop") closeManageRepoModal(); });
+  $all("[data-manage-tab]").forEach(btn => btn.addEventListener("click", () => switchManageTab(btn.dataset.manageTab)));
+  $("#manageSettingsSaveBtn").addEventListener("click", saveManageSettings);
+  $("#manageTopicAddBtn").addEventListener("click", addManageTopic);
+  $("#manageTopicInput").addEventListener("keydown", (e) => { if(e.key === "Enter"){ e.preventDefault(); addManageTopic(); } });
+  $("#collabAddBtn").addEventListener("click", addCollaborator);
+  $("#collabUsernameInput").addEventListener("keydown", (e) => { if(e.key === "Enter") addCollaborator(); });
   $("#manageBranchSelect").addEventListener("change", async (e) => {
     state.manageBranch = e.target.value;
     state.manageCurrentFile = null;
