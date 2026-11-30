@@ -423,10 +423,11 @@ input[type="range"]::-moz-range-track{
 
 /* ---------- Manage Repo modal ---------- */
 .modal-backdrop.wide .modal{max-width:980px;}
-.manage-modal{display:flex;flex-direction:column;max-height:86vh;}
+.manage-modal{display:flex;flex-direction:column;max-height:86vh;overflow:hidden;}
 .manage-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
 .manage-head h3{margin:0;}
-.manage-body{display:flex;gap:16px;flex:1;min-height:0;overflow:hidden;}
+.manage-files-top{flex-shrink:0;max-height:38vh;overflow-y:auto;}
+.manage-body{display:flex;gap:16px;flex:1;min-height:260px;overflow:hidden;margin-top:12px;}
 .manage-tree-col{width:280px;flex-shrink:0;display:flex;flex-direction:column;border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;}
 .manage-tree-toolbar{display:flex;gap:6px;padding:8px;border-bottom:1px solid var(--border);background:var(--bg-soft,rgba(0,0,0,.015));}
 .manage-tree-toolbar select{flex:1;font-size:.78rem;padding:6px 8px;}
@@ -482,15 +483,16 @@ input[type="range"]::-moz-range-track{
 .notif-icon{color:var(--violet);margin-top:3px;}
 
 /* ---------- Sub-tabs (manage modal, settings) ---------- */
-.subtab-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+.subtab-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;flex-shrink:0;}
 .subtab-btn{
   border:1px solid var(--border);background:var(--card-bg,transparent);color:var(--text-muted);
   border-radius:999px;padding:6px 14px;font-size:.8rem;font-weight:600;cursor:pointer;
   transition:all .15s ease;
 }
 .subtab-btn.active{background:var(--violet);border-color:var(--violet);color:#fff;}
-.subtab-panel{display:none;}
-.subtab-panel.active{display:block;}
+.subtab-panel{display:none;min-height:0;}
+.subtab-panel.active{display:flex;flex-direction:column;flex:1;min-height:0;overflow-y:auto;}
+.subtab-panel#manageTabFiles.active{overflow-y:hidden;}
 
 /* ---------- Repo settings form ---------- */
 .topic-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
@@ -593,6 +595,41 @@ input[type="range"]::-moz-range-track{
   padding:12px;text-align:center;cursor:pointer;font-size:.82rem;color:var(--text-muted);
 }
 .theme-opt.active{border-color:var(--violet);background:var(--lavender-soft);color:var(--violet-deep);font-weight:700;}
+
+/* ---------- Webhooks / Deployments / Checks / Insights / Overview ---------- */
+.status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;}
+.status-dot.success{background:var(--success);}
+.status-dot.failure{background:var(--danger);}
+.status-dot.pending{background:var(--warning);}
+.status-dot.inactive, .status-dot.neutral{background:var(--text-muted);}
+.status-dot.unknown{background:var(--border);}
+.check-chip{display:inline-flex;align-items:center;gap:4px;font-size:.78rem;padding:4px 10px;border-radius:999px;background:var(--surface-2,rgba(127,127,127,.08));margin:3px 4px 3px 0;}
+.hook-event-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.hook-event-chip{font-size:.72rem;padding:3px 9px;border-radius:999px;background:var(--lavender-soft);color:var(--violet-deep);}
+.insight-stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:18px;}
+.insight-stat-box{border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;text-align:center;}
+.insight-stat-box .num{font-size:1.6rem;font-weight:800;color:var(--violet-deep);}
+.insight-stat-box .lbl{font-size:.78rem;color:var(--text-muted);margin-top:2px;}
+.bar-chart{display:flex;align-items:flex-end;gap:3px;height:120px;padding:8px 4px 0 4px;border-bottom:1px solid var(--border);}
+.bar-chart .bar{flex:1;background:var(--violet);border-radius:3px 3px 0 0;min-height:2px;position:relative;}
+.bar-chart .bar:hover{background:var(--violet-deep);}
+.bar-chart-labels{display:flex;justify-content:space-between;font-size:.7rem;color:var(--text-muted);margin-top:4px;}
+.contrib-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);}
+.contrib-row:last-child{border-bottom:none;}
+.contrib-avatar{width:32px;height:32px;border-radius:50%;object-fit:cover;}
+.readme-overview{padding:4px 2px;}
+.readme-overview img{max-width:100%;}
+.readme-overview pre{overflow-x:auto;background:var(--surface-2,rgba(127,127,127,.08));padding:10px;border-radius:6px;}
+.readme-overview table{border-collapse:collapse;width:100%;margin:10px 0;}
+.readme-overview th, .readme-overview td{border:1px solid var(--border);padding:6px 10px;font-size:.88rem;}
+.heatmap-wrap{overflow-x:auto;padding-bottom:6px;}
+.heatmap-grid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,11px);gap:3px;}
+.heatmap-cell{width:11px;height:11px;border-radius:2px;background:var(--border);}
+.heatmap-cell.l1{background:var(--lavender-soft);}
+.heatmap-cell.l2{background:#c7b3f0;}
+.heatmap-cell.l3{background:var(--violet);}
+.heatmap-cell.l4{background:var(--violet-deep);}
+.heatmap-legend{display:flex;align-items:center;gap:4px;font-size:.72rem;color:var(--text-muted);margin-top:8px;}
 
 /* ---------- Changelog / About ---------- */
 .changelog-entry{border-left:3px solid var(--violet);padding-left:14px;margin-bottom:18px;}
@@ -768,7 +805,7 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
       <img src="" alt="GitPilot logo" class="gitpilot-logo-img">
       <div class="brand-text">
         <strong>GitPilot</strong>
-        <span class="beta-badge" style="background:var(--green,#22c55e);color:#fff;">v1.6.0</span>
+        <span class="beta-badge" style="background:var(--green,#22c55e);color:#fff;">v1.8.0</span>
       </div>
     </div>
     <div class="org-switcher" id="orgSwitcherWrap" style="display:none;">
@@ -786,6 +823,9 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
       <button class="nav-item" data-page="releases" role="tab" aria-selected="false"><i class="fa-solid fa-tag"></i> Releases</button>
       <button class="nav-item" data-page="gists" role="tab" aria-selected="false"><i class="fa-solid fa-code"></i> Gists</button>
       <button class="nav-item" data-page="notifications" role="tab" aria-selected="false"><i class="fa-solid fa-bell"></i> Notifications</button>
+      <button class="nav-item" data-page="webhooks" role="tab" aria-selected="false"><i class="fa-solid fa-satellite-dish"></i> Webhooks</button>
+      <button class="nav-item" data-page="deployments" role="tab" aria-selected="false"><i class="fa-solid fa-rocket"></i> Deployments</button>
+      <button class="nav-item" data-page="insights" role="tab" aria-selected="false"><i class="fa-solid fa-chart-column"></i> Insights</button>
       <button class="nav-item" data-page="actions" role="tab" aria-selected="false"><i class="fa-solid fa-gears"></i> Actions</button>
       <button class="nav-item" data-page="secrets" role="tab" aria-selected="false"><i class="fa-solid fa-key"></i> Secrets &amp; Pages</button>
       <button class="nav-item" data-page="security" role="tab" aria-selected="false"><i class="fa-solid fa-shield-halved"></i> Security</button>
@@ -1224,6 +1264,119 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
       </div>
     </section>
 
+    <!-- ============ WEBHOOKS ============ -->
+    <section class="page" id="page-webhooks">
+      <div class="page-header">
+        <div>
+          <h1><i class="fa-solid fa-satellite-dish" style="color:var(--violet)"></i> Webhooks</h1>
+          <p class="sub">Manage repository webhooks and delivery status.</p>
+        </div>
+        <button class="btn btn-primary btn-sm" id="hookRefreshBtn"><i class="fa-solid fa-rotate"></i> Refresh</button>
+      </div>
+      <div class="card">
+        <div class="field" style="max-width:420px;">
+          <label for="hookRepoSelect">Repository</label>
+          <select id="hookRepoSelect"><option value="">Connect to GitHub first…</option></select>
+        </div>
+      </div>
+      <div id="hookScopeWarning" style="display:none;"></div>
+
+      <h2 class="section-title"><i class="fa-solid fa-list"></i> Configured webhooks</h2>
+      <div class="card">
+        <div id="hookList"><div class="empty-state"><i class="fa-solid fa-satellite-dish"></i><span>Select a repository to view its webhooks.</span></div></div>
+      </div>
+
+      <h2 class="section-title"><i class="fa-solid fa-plus"></i> Add webhook</h2>
+      <div class="card">
+        <div class="field">
+          <label for="hookUrlInput">Payload URL</label>
+          <input type="text" id="hookUrlInput" placeholder="https://example.com/webhook-receiver">
+        </div>
+        <div class="grid grid-2">
+          <div class="field">
+            <label for="hookContentType">Content type</label>
+            <select id="hookContentType">
+              <option value="json">application/json</option>
+              <option value="form">application/x-www-form-urlencoded</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="hookSecretInput">Secret (optional)</label>
+            <input type="text" id="hookSecretInput" placeholder="Shared secret">
+          </div>
+        </div>
+        <div class="field">
+          <label>Events</label>
+          <div class="hook-event-chips" id="hookEventChips"></div>
+        </div>
+        <label style="display:flex;align-items:center;gap:6px;font-size:.84rem;margin-bottom:10px;">
+          <input type="checkbox" id="hookActiveCheck" checked> Active
+        </label>
+        <button class="btn btn-primary btn-sm" id="hookCreateBtn"><i class="fa-solid fa-plus"></i> Create webhook</button>
+        <p class="hint" id="hookCreateStatus"></p>
+      </div>
+    </section>
+
+    <!-- ============ DEPLOYMENTS ============ -->
+    <section class="page" id="page-deployments">
+      <div class="page-header">
+        <div>
+          <h1><i class="fa-solid fa-rocket" style="color:var(--violet)"></i> Deployments</h1>
+          <p class="sub">Track deployment history and status.</p>
+        </div>
+        <button class="btn btn-primary btn-sm" id="depRefreshBtn"><i class="fa-solid fa-rotate"></i> Refresh</button>
+      </div>
+      <div class="card">
+        <div class="field" style="max-width:420px;">
+          <label for="depRepoSelect">Repository</label>
+          <select id="depRepoSelect"><option value="">Connect to GitHub first…</option></select>
+        </div>
+      </div>
+      <div class="card">
+        <div id="depList"><div class="empty-state"><i class="fa-solid fa-rocket"></i><span>Select a repository to view its deployments.</span></div></div>
+      </div>
+    </section>
+
+    <!-- ============ INSIGHTS ============ -->
+    <section class="page" id="page-insights">
+      <div class="page-header">
+        <div>
+          <h1><i class="fa-solid fa-chart-column" style="color:var(--violet)"></i> Insights</h1>
+          <p class="sub">Traffic, clones and contributor activity.</p>
+        </div>
+        <button class="btn btn-primary btn-sm" id="insRefreshBtn"><i class="fa-solid fa-rotate"></i> Refresh</button>
+      </div>
+      <div class="card">
+        <div class="field" style="max-width:420px;">
+          <label for="insRepoSelect">Repository</label>
+          <select id="insRepoSelect"><option value="">Connect to GitHub first…</option></select>
+        </div>
+      </div>
+      <div id="insScopeWarning" style="display:none;"></div>
+
+      <h2 class="section-title"><i class="fa-solid fa-eye"></i> Traffic (last 14 days)</h2>
+      <div class="card">
+        <div class="insight-stat-row" id="insViewsStats"></div>
+        <div id="insViewsChart"></div>
+      </div>
+
+      <h2 class="section-title"><i class="fa-solid fa-code-branch"></i> Clones (last 14 days)</h2>
+      <div class="card">
+        <div class="insight-stat-row" id="insClonesStats"></div>
+        <div id="insClonesChart"></div>
+      </div>
+
+      <h2 class="section-title"><i class="fa-solid fa-users"></i> Contributors</h2>
+      <div class="card">
+        <div id="insContributors"><div class="empty-state"><i class="fa-solid fa-users"></i><span>Select a repository to view contributor stats.</span></div></div>
+      </div>
+
+      <h2 class="section-title"><i class="fa-solid fa-table-cells"></i> Commit activity</h2>
+      <div class="card">
+        <div class="heatmap-wrap" id="insHeatmap"><div class="empty-state"><i class="fa-solid fa-table-cells"></i><span>Select a repository to view commit activity.</span></div></div>
+      </div>
+    </section>
+
     <!-- ============ ACTIONS / WORKFLOWS ============ -->
     <section class="page" id="page-actions">
       <div class="page-header">
@@ -1338,6 +1491,21 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
           <p class="sub">An AI chat assistant for GitHub, repos and GitPilot related help.</p>
         </div>
         <button class="btn btn-ghost btn-sm" id="copilotClearChatBtn"><i class="fa-solid fa-trash"></i> Clear chat</button>
+      </div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <h3 style="margin:0 0 10px 0;font-size:.92rem;"><i class="fa-solid fa-code-branch"></i> Repository context</h3>
+        <div class="grid grid-2">
+          <div class="field">
+            <label for="copilotRepoSelect">Repository</label>
+            <select id="copilotRepoSelect"><option value="">None</option></select>
+          </div>
+          <div class="field">
+            <label for="copilotFileSelect">File</label>
+            <select id="copilotFileSelect" disabled><option value="">Select a repository first…</option></select>
+          </div>
+        </div>
+        <p class="hint" id="copilotContextHint">Pick a repository and file to give Copilot its contents as context for your next message.</p>
       </div>
 
       <div class="copilot-layout">
@@ -1459,6 +1627,27 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
       </div>
       <div class="card">
         <div class="changelog-entry">
+          <h4>v1.8.0: Copilot Context &amp; Upload Improvements <span class="badge badge-success">Stable</span></h4>
+          <ul>
+            <li>Added a GitHub-style commit activity heatmap to the Insights page, built from commit history with date labels, intensity levels and a legend</li>
+            <li>Copilot now has a repository and file picker. Pick a repo and file and its contents are sent along as context with your next message</li>
+            <li>The Upload Files page can now create a brand new repository right from the repository dropdown, without leaving the page</li>
+            <li>Uploaded file chips now support rename and view/edit actions. Edited text is used when you push, and renamed files use the new path</li>
+            <li>Verified the logo and favicon are populated correctly at runtime by applyLogoImages. No changes were needed, branding was already working as intended</li>
+          </ul>
+        </div>
+        <div class="changelog-entry">
+          <h4>v1.7.0: Webhooks &amp; Insights <span class="badge badge-success">Stable</span></h4>
+          <ul>
+            <li>New Webhooks page to create, test and delete repository webhooks</li>
+            <li>New Deployments page tracking environment and status per release</li>
+            <li>Commit statuses and check runs now show in commits and PR reviews</li>
+            <li>New Insights page with traffic, clones, contributors and a commit heatmap</li>
+            <li>Manage repository view now opens to a README Overview tab</li>
+            <li>Fixed a layout bug where the Files tab's tree and editor could break out of their box and scroll the whole dialog instead of just themselves</li>
+          </ul>
+        </div>
+        <div class="changelog-entry">
           <h4>v1.6.0: Reviews &amp; Collaboration <span class="badge badge-success">Stable</span></h4>
           <ul>
             <li>Inline PR reviews with line comments, approve and request changes</li>
@@ -1518,37 +1707,37 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
         <div class="changelog-entry">
           <h4>v1.0.0: Stable Release <span class="badge badge-success">Stable</span></h4>
           <ul>
-            <li>GitPilot graduates from beta to a stable release</li>
-            <li>Introduced Copilot, an AI chat assistant for GitHub help</li>
-            <li>App icon and branding now follow your theme</li>
-            <li>A round of general stability and polish fixes</li>
+            <li>GitPilot moves from beta to a stable release</li>
+            <li>New Copilot page with an AI chat assistant for GitHub help</li>
+            <li>App icon and favicon now follow your chosen theme</li>
+            <li>General stability and polish fixes across the app</li>
           </ul>
         </div>
         <div class="changelog-entry">
           <h4>v0.9.0: One-Time Setup Flow <span class="badge badge-warning">Beta</span></h4>
           <ul>
-            <li>Paste your token once and GitPilot remembers it for next time</li>
-            <li>Token stays in this browser only, never sent elsewhere</li>
-            <li>"Skip for now" lets you dismiss setup without saving anything</li>
-            <li>Token gets validated up front, with a clear error if it fails</li>
+            <li>New one-time setup flow for connecting your token</li>
+            <li>Token stays saved in this browser only, never sent elsewhere</li>
+            <li>"Skip for now" option to dismiss setup without saving anything</li>
+            <li>Token is validated up front, with a clear error if it fails</li>
           </ul>
         </div>
         <div class="changelog-entry">
           <h4>v0.8.0: Faster Token Setup <span class="badge badge-warning">Beta</span></h4>
           <ul>
-            <li>Jump straight to GitHub's token creation page from the dashboard</li>
-            <li>Creating a repository now lives in one consistent place</li>
-            <li>Added scope hints so setup goes smoother the first time</li>
-            <li>Better errors when a token is invalid or has expired</li>
+            <li>Quick link to GitHub's token creation page from the dashboard</li>
+            <li>Create Repository now lives in one consistent place</li>
+            <li>Added scope hints to make first-time setup clearer</li>
+            <li>Clearer errors when a token is invalid or has expired</li>
           </ul>
         </div>
         <div class="changelog-entry">
           <h4>v0.7.0: UI Consistency Pass <span class="badge badge-warning">Beta</span></h4>
           <ul>
-            <li>Swept out stray punctuation for a cleaner, plainer tone</li>
+            <li>Cleaned up stray punctuation for a plainer, clearer tone</li>
             <li>Version number now matches across every page</li>
-            <li>Dashboard stat cards line up at equal size and height</li>
-            <li>Double-checked that every color follows the active theme</li>
+            <li>Dashboard stat cards now line up at equal size and height</li>
+            <li>Checked that every color follows the active theme</li>
           </ul>
         </div>
         <div class="changelog-entry">
@@ -1566,7 +1755,7 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
             <li>Connect with a Personal Access Token, validated live</li>
             <li>Browse, search, sort and filter your repositories</li>
             <li>Upload files or an entire ZIP straight into a repo</li>
-            <li>A local activity log, with no credentials ever stored</li>
+            <li>Local activity log, with no credentials ever stored</li>
           </ul>
         </div>
       </div>
@@ -1581,7 +1770,7 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
       </div>
       <div class="card">
         <img src="" alt="GitPilot logo" class="gitpilot-logo-img about-logo">
-        <h2 style="margin:0 0 6px 0;">GitPilot <span class="beta-badge" style="background:var(--green,#22c55e);color:#fff;">v1.6.0</span></h2>
+        <h2 style="margin:0 0 6px 0;">GitPilot <span class="beta-badge" style="background:var(--green,#22c55e);color:#fff;">v1.8.0</span></h2>
         <p class="muted">GitPilot is an <strong>independent, open-source, community-driven companion</strong> for working with GitHub repositories. It is not an official GitHub product and is not affiliated with or endorsed by GitHub, Inc. or Microsoft Corporation.</p>
         <p class="muted">GitPilot talks directly to the official GitHub REST API from your browser. Your token stays with you, and no backend ever sees it.</p>
         <div class="link-row">
@@ -1618,12 +1807,18 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
     </div>
 
     <div class="subtab-row">
-      <button class="subtab-btn active" data-manage-tab="files"><i class="fa-regular fa-file-lines"></i> Files</button>
+      <button class="subtab-btn active" data-manage-tab="overview"><i class="fa-solid fa-book-open"></i> Overview</button>
+      <button class="subtab-btn" data-manage-tab="files"><i class="fa-regular fa-file-lines"></i> Files</button>
       <button class="subtab-btn" data-manage-tab="settings"><i class="fa-solid fa-gear"></i> Settings</button>
       <button class="subtab-btn" data-manage-tab="collaborators"><i class="fa-solid fa-users"></i> Collaborators</button>
     </div>
 
-    <div class="subtab-panel active" id="manageTabFiles">
+    <div class="subtab-panel" id="manageTabOverview" style="overflow-y:auto;">
+      <div id="manageOverviewBody"><div class="empty-state"><span class="spinner"></span><span>Loading README…</span></div></div>
+    </div>
+
+    <div class="subtab-panel" id="manageTabFiles">
+    <div class="manage-files-top">
     <div class="visibility-switch-row">
       <span id="manageVisIcon"><i class="fa-solid fa-lock"></i></span>
       <div style="flex:1;">
@@ -1656,6 +1851,7 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
       </div>
       <p class="manage-status" id="managePagesSaveStatus" style="margin:0;"></p>
     </div>
+    </div>
 
     <div class="manage-body">
       <div class="manage-tree-col">
@@ -1670,7 +1866,7 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
           <i class="fa-regular fa-file-lines"></i>
           <span>Select a file on the left to view and edit it.</span>
         </div>
-        <div id="manageEditorWrap" style="display:none;flex:1;display:flex;flex-direction:column;min-height:0;">
+        <div id="manageEditorWrap" style="display:none;flex:1;flex-direction:column;min-height:0;">
           <div class="manage-editor-toolbar">
             <div class="manage-editor-path"><strong id="manageEditorFileName">-</strong> <span id="manageEditorFilePath" style="opacity:.7;"></span></div>
             <button class="btn btn-sm btn-ghost" id="manageRenameBtn"><i class="fa-solid fa-pen"></i> Rename</button>
@@ -1742,7 +1938,8 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
       <h3 id="commitDetailTitle"><i class="fa-solid fa-code-commit" style="color:var(--violet);"></i> <span id="commitDetailSha">Commit</span></h3>
       <button class="btn btn-sm btn-ghost" id="commitDetailCloseBtn"><i class="fa-solid fa-xmark"></i> Close</button>
     </div>
-    <div id="commitDetailMeta" class="hint" style="margin-bottom:10px;"></div>
+    <div id="commitDetailMeta" class="hint" style="margin-bottom:4px;"></div>
+    <div id="commitDetailChecks" style="margin-bottom:10px;"></div>
     <div id="commitDetailBody" style="overflow-y:auto;flex:1;min-height:0;"></div>
   </div>
 </div>
@@ -1753,7 +1950,8 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
       <h3 id="reviewModalTitle"><i class="fa-solid fa-code-pull-request" style="color:var(--violet);"></i> Review</h3>
       <button class="btn btn-sm btn-ghost" id="reviewModalCloseBtn"><i class="fa-solid fa-xmark"></i> Close</button>
     </div>
-    <div id="reviewModalMeta" class="hint" style="margin-bottom:10px;"></div>
+    <div id="reviewModalMeta" class="hint" style="margin-bottom:4px;"></div>
+    <div id="reviewChecksRow" style="margin-bottom:10px;"></div>
     <div id="reviewFilesBody" style="overflow-y:auto;flex:1;min-height:0;"></div>
     <div id="reviewPendingComments" style="display:none;margin-top:12px;"></div>
     <div class="field" style="margin-top:14px;">
@@ -1794,6 +1992,43 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
       <button class="btn btn-ghost btn-sm" id="confirmCancelBtn">Cancel</button>
       <button class="btn btn-danger btn-sm" id="confirmOkBtn">Confirm</button>
     </div>
+  </div>
+</div>
+
+<div class="modal-backdrop wide" id="chipEditorBackdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="chipEditorTitle">
+    <h3><i class="fa-regular fa-pen-to-square"></i> <span id="chipEditorTitle">file.txt</span></h3>
+    <textarea id="chipEditorTextarea" rows="18" style="width:100%;font-family:'SFMono-Regular',Consolas,monospace;font-size:.82rem;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);color:var(--text);resize:vertical;"></textarea>
+    <p class="hint" id="chipEditorStatus"></p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost btn-sm" id="chipEditorCancelBtn">Close</button>
+      <button class="btn btn-primary btn-sm" id="chipEditorSaveBtn"><i class="fa-solid fa-floppy-disk"></i> Save edits</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="uploadCreateRepoBackdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ulcrTitle">
+    <h3 id="ulcrTitle"><i class="fa-solid fa-plus"></i> Create new repository</h3>
+    <div class="field">
+      <label for="ulcrName">Repository name</label>
+      <input type="text" id="ulcrName" placeholder="my-awesome-project">
+    </div>
+    <div class="field">
+      <label for="ulcrDesc">Description (optional)</label>
+      <input type="text" id="ulcrDesc" placeholder="A short description">
+    </div>
+    <div class="field">
+      <label><input type="checkbox" id="ulcrPrivate"> Private repository</label>
+    </div>
+    <div class="field">
+      <label><input type="checkbox" id="ulcrReadme" checked> Initialize with a README</label>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost btn-sm" id="ulcrCancelBtn">Cancel</button>
+      <button class="btn btn-primary btn-sm" id="ulcrCreateBtn">Create &amp; select</button>
+    </div>
+    <p class="hint" id="ulcrStatus"></p>
   </div>
 </div>
 
@@ -2009,6 +2244,7 @@ function gotoPage(pageId){
   window.scrollTo(0,0);
   if(pageId === "repositories" && state.token && !state.reposLoaded) fetchRepos();
   if(pageId === "upload") populateUploadRepoSelect();
+  if(pageId === "copilot") populateCopilotRepoSelect();
   if(pageId === "prissues") populateRepoSelect($("#piRepoSelect"));
   if(pageId === "actions") populateRepoSelect($("#actRepoSelect"));
   if(pageId === "secrets") populateRepoSelect($("#secRepoSelect"));
@@ -2018,6 +2254,9 @@ function gotoPage(pageId){
   if(pageId === "releases") populateRepoSelect($("#relRepoSelect"));
   if(pageId === "gists") initGistsPage();
   if(pageId === "notifications") initNotificationsPage();
+  if(pageId === "webhooks") populateRepoSelect($("#hookRepoSelect"));
+  if(pageId === "deployments") populateRepoSelect($("#depRepoSelect"));
+  if(pageId === "insights") populateRepoSelect($("#insRepoSelect"));
   if(pageId === "copilot") initCopilotPage();
 }
 function populateRepoSelect(sel){
@@ -2187,7 +2426,7 @@ function renderDisconnectedUI(){
   $("#repoList").innerHTML = '<div class="empty-state"><i class="fa-brands fa-github"></i><span>Connect to GitHub on the Dashboard to load your repositories.</span></div>';
   $("#statTotal").textContent = "0"; $("#statPublic").textContent = "0";
   $("#statPrivate").textContent = "0"; $("#statStars").textContent = "0";
-  populateUploadRepoSelect();
+  populateUploadRepoSelect(); populateCopilotRepoSelect();
 }
 
 /* ===================== Repositories ===================== */
@@ -2240,7 +2479,7 @@ async function fetchRepos(){
     updateStats();
     renderRepoList();
     renderRecentRepos();
-    populateUploadRepoSelect();
+    populateUploadRepoSelect(); populateCopilotRepoSelect();
     populateRepoSelect($("#piRepoSelect"));
     populateRepoSelect($("#actRepoSelect"));
     populateRepoSelect($("#secRepoSelect"));
@@ -2468,7 +2707,7 @@ function confirmDeleteRepo(fullName){
         updateStats();
         renderRepoList();
         renderRecentRepos();
-        populateUploadRepoSelect();
+        populateUploadRepoSelect(); populateCopilotRepoSelect();
         toast("success", "Deleted " + fullName);
         logActivity("success", "Deleted repository " + fullName);
       }catch(err){
@@ -2520,7 +2759,7 @@ async function openManageRepoModal(fullName){
   $("#manageRepoBackdrop").classList.add("show");
   $("#manageEditorEmpty").style.display = "flex";
   $("#manageEditorWrap").style.display = "none";
-  switchManageTab("files");
+  switchManageTab("overview");
   renderManageVisibility();
   await populateManageBranches();
   await loadManageTree();
@@ -2531,8 +2770,26 @@ function switchManageTab(tab){
   $all(".subtab-panel", $("#manageRepoBackdrop")).forEach(p => p.classList.remove("active"));
   const panel = $("#manageTab" + tab.charAt(0).toUpperCase() + tab.slice(1));
   if(panel) panel.classList.add("active");
+  if(tab === "overview") loadManageOverview();
   if(tab === "settings") loadManageSettings();
   if(tab === "collaborators") loadManageCollaborators();
+}
+async function loadManageOverview(){
+  const repo = state.manageRepo;
+  const el = $("#manageOverviewBody");
+  if(!repo){ el.innerHTML = '<div class="empty-state"><i class="fa-solid fa-book-open"></i><span>No repository selected.</span></div>'; return; }
+  el.innerHTML = '<div class="empty-state"><span class="spinner"></span><span>Loading README…</span></div>';
+  try{
+    const data = await ghFetch("/repos/" + repo.full_name + "/readme" + (state.manageBranch ? "?ref=" + encodeURIComponent(state.manageBranch) : ""));
+    const content = data.content ? decodeURIComponent(escape(atob(data.content.replace(/\n/g, "")))) : "";
+    el.innerHTML = '<div class="readme-overview">' + renderMarkdown(content) + '</div>';
+  }catch(err){
+    if(err.status === 404){
+      el.innerHTML = '<div class="empty-state"><i class="fa-regular fa-file-lines"></i><span>This repository has no README file.</span></div>';
+    } else {
+      el.innerHTML = '<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i><span>' + escapeHtml(err.message) + '</span></div>';
+    }
+  }
 }
 
 /* ===================== Repository Settings ===================== */
@@ -3018,23 +3275,68 @@ async function createRepository(){
   btn.disabled = true;
   statusEl.innerHTML = '<span class="spinner"></span> Creating repository…';
   try{
-    const repo = await ghFetch("/user/repos", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, description: desc, private: isPrivate, auto_init: autoInit })
-    });
-    state.repos.unshift(repo);
-    updateStats();
-    toast("success", "Repository \"" + repo.name + "\" created.");
-    logActivity("success", "Created repository " + repo.full_name);
+    const repo = await createRepositoryRequest(name, desc, isPrivate, autoInit);
     statusEl.textContent = "";
     $("#newRepoName").value = ""; $("#newRepoDesc").value = "";
-    populateUploadRepoSelect();
     gotoPage("repositories");
     const panel = $("#createRepoPanel");
     if(panel) panel.style.display = "none";
     renderRepoList();
     renderRecentRepos();
+  }catch(err){
+    statusEl.textContent = "";
+    toast("error", err.message);
+    logActivity("error", "Failed to create repository: " + err.message);
+  }finally{
+    btn.disabled = false;
+  }
+}
+// Shared creation call used by both the Repositories page form and the
+// inline "Create new repository" option in the Upload Files dropdown.
+async function createRepositoryRequest(name, desc, isPrivate, autoInit){
+  const repo = await ghFetch("/user/repos", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, description: desc, private: isPrivate, auto_init: autoInit })
+  });
+  state.repos.unshift(repo);
+  updateStats();
+  toast("success", "Repository \"" + repo.name + "\" created.");
+  logActivity("success", "Created repository " + repo.full_name);
+  populateUploadRepoSelect(); populateCopilotRepoSelect();
+  return repo;
+}
+function openInlineCreateRepoModal(){
+  if(!state.token){ toast("error","Connect to GitHub first."); return; }
+  $("#ulcrName").value = "";
+  $("#ulcrDesc").value = "";
+  $("#ulcrPrivate").checked = false;
+  $("#ulcrReadme").checked = true;
+  $("#ulcrStatus").textContent = "";
+  $("#uploadCreateRepoBackdrop").classList.add("show");
+  setTimeout(() => $("#ulcrName").focus(), 30);
+}
+function closeInlineCreateRepoModal(){
+  $("#uploadCreateRepoBackdrop").classList.remove("show");
+  // If nothing got created, reset the select away from the sentinel option.
+  if($("#uploadRepoSelect").value === "__create_new__") $("#uploadRepoSelect").value = "";
+}
+async function submitInlineCreateRepo(){
+  const name = $("#ulcrName").value.trim();
+  const desc = $("#ulcrDesc").value.trim();
+  const isPrivate = $("#ulcrPrivate").checked;
+  const autoInit = $("#ulcrReadme").checked;
+  const statusEl = $("#ulcrStatus");
+  const btn = $("#ulcrCreateBtn");
+  if(!name){ statusEl.textContent = "Repository name is required."; return; }
+  btn.disabled = true;
+  statusEl.innerHTML = '<span class="spinner"></span> Creating repository…';
+  try{
+    const repo = await createRepositoryRequest(name, desc, isPrivate, autoInit);
+    $("#uploadCreateRepoBackdrop").classList.remove("show");
+    $("#uploadRepoSelect").value = repo.full_name;
+    populateBranches(repo.full_name);
+    updateUploadButtonState();
   }catch(err){
     statusEl.textContent = "";
     toast("error", err.message);
@@ -3053,7 +3355,8 @@ function populateUploadRepoSelect(){
     return;
   }
   sel.innerHTML = '<option value="">Select a repository…</option>' +
-    state.repos.map(r => '<option value="' + escapeHtml(r.full_name) + '">' + escapeHtml(r.full_name) + '</option>').join("");
+    state.repos.map(r => '<option value="' + escapeHtml(r.full_name) + '">' + escapeHtml(r.full_name) + '</option>').join("") +
+    '<option value="__create_new__">+ Create new repository…</option>';
 }
 async function populateBranches(fullName){
   const sel = $("#uploadBranchSelect");
@@ -3084,16 +3387,29 @@ async function populateBranches(fullName){
 }
 
 function addFiles(fileList){
-  Array.from(fileList).forEach(f => state.selectedFiles.push({ file: f, name: f.name }));
+  Array.from(fileList).forEach(f => state.selectedFiles.push({ file: f, name: f.name, editedText: null }));
   renderFileChips();
+}
+// True for extensions it's safe to preview/edit as text before pushing.
+// Keeps binary files (zip, images, etc.) out of the text editor path.
+const CHIP_TEXT_EXT = ["txt","md","markdown","json","js","jsx","ts","tsx","html","htm","css","scss","yml","yaml","xml","csv","py","java","c","cpp","h","hpp","go","rb","php","sh","sql","gitignore","env","toml","ini","conf","vue","svelte"];
+function chipIsTextEditable(name){
+  const ext = name.toLowerCase().includes(".") ? name.toLowerCase().split(".").pop() : "";
+  return CHIP_TEXT_EXT.includes(ext) && !name.toLowerCase().endsWith(".zip");
 }
 function renderFileChips(){
   const container = $("#fileChips");
   container.innerHTML = state.selectedFiles.map((entry, idx) => {
-    const icon = entry.name.toLowerCase().endsWith(".zip") ? "fa-file-zipper" : "fa-file";
+    const isZip = entry.name.toLowerCase().endsWith(".zip");
+    const icon = isZip ? "fa-file-zipper" : "fa-file";
+    const editable = chipIsTextEditable(entry.name);
+    const size = entry.editedText !== null ? new Blob([entry.editedText]).size : entry.file.size;
+    const editedBadge = entry.editedText !== null ? ' <span class="badge badge-success" style="font-size:.64rem;">edited</span>' : "";
     return '<div class="file-chip"><i class="fa-solid ' + icon + '"></i> ' + escapeHtml(entry.name) +
-      ' <span class="muted" style="font-size:.72rem;">(' + formatBytes(entry.file.size) + ')</span>' +
-      '<button class="remove" data-remove-idx="' + idx + '" aria-label="Remove file"><i class="fa-solid fa-xmark"></i></button></div>';
+      ' <span class="muted" style="font-size:.72rem;">(' + formatBytes(size) + ')</span>' + editedBadge +
+      (editable ? '<button class="remove" data-edit-idx="' + idx + '" aria-label="Edit file" title="View / edit"><i class="fa-regular fa-pen-to-square"></i></button>' : '') +
+      (isZip ? '' : '<button class="remove" data-rename-idx="' + idx + '" aria-label="Rename file" title="Rename"><i class="fa-solid fa-i-cursor"></i></button>') +
+      '<button class="remove" data-remove-idx="' + idx + '" aria-label="Remove file" title="Remove"><i class="fa-solid fa-xmark"></i></button></div>';
   }).join("");
   $all("[data-remove-idx]", container).forEach(btn => {
     btn.addEventListener("click", () => {
@@ -3102,8 +3418,68 @@ function renderFileChips(){
       updateUploadButtonState();
     });
   });
+  $all("[data-rename-idx]", container).forEach(btn => {
+    btn.addEventListener("click", () => renameChip(parseInt(btn.dataset.renameIdx,10)));
+  });
+  $all("[data-edit-idx]", container).forEach(btn => {
+    btn.addEventListener("click", () => openChipEditor(parseInt(btn.dataset.editIdx,10)));
+  });
   updateUploadButtonState();
 }
+function renameChip(idx){
+  const entry = state.selectedFiles[idx];
+  if(!entry) return;
+  openPromptModal({
+    heading: "Rename file",
+    body: "New name for \"" + entry.name + "\" (used as the path when pushed):",
+    value: entry.name,
+    onConfirm: (val) => {
+      val = (val || "").trim().replace(/^\/+/, "");
+      if(!val) return;
+      const taken = state.selectedFiles.some((e,i) => i !== idx && e.name === val);
+      if(taken){ toast("error", "Another selected file already uses that name."); return; }
+      entry.name = val;
+      renderFileChips();
+      toast("success", "Renamed to " + val);
+    }
+  });
+}
+async function readChipAsText(entry){
+  if(entry.editedText !== null) return entry.editedText;
+  return await entry.file.text();
+}
+async function openChipEditor(idx){
+  const entry = state.selectedFiles[idx];
+  if(!entry) return;
+  chipEditorState.idx = idx;
+  $("#chipEditorTitle").textContent = entry.name;
+  $("#chipEditorTextarea").value = "Loading…";
+  $("#chipEditorTextarea").disabled = true;
+  $("#chipEditorBackdrop").classList.add("show");
+  try{
+    const text = await readChipAsText(entry);
+    $("#chipEditorTextarea").value = text;
+    $("#chipEditorTextarea").disabled = false;
+    $("#chipEditorStatus").textContent = entry.editedText !== null ? "Showing your saved edits." : "Showing the original file contents.";
+  }catch(err){
+    $("#chipEditorTextarea").value = "";
+    $("#chipEditorStatus").textContent = "Couldn't read this file as text: " + err.message;
+  }
+}
+function closeChipEditor(){
+  $("#chipEditorBackdrop").classList.remove("show");
+  chipEditorState.idx = null;
+}
+function saveChipEditor(){
+  if(chipEditorState.idx === null) return;
+  const entry = state.selectedFiles[chipEditorState.idx];
+  if(!entry) return;
+  entry.editedText = $("#chipEditorTextarea").value;
+  toast("success", "Edits saved for " + entry.name + ". They'll be used when you push.");
+  closeChipEditor();
+  renderFileChips();
+}
+const chipEditorState = { idx: null };
 function formatBytes(bytes){
   if(bytes < 1024) return bytes + " B";
   if(bytes < 1024*1024) return (bytes/1024).toFixed(1) + " KB";
@@ -3139,9 +3515,13 @@ async function collectFilesToUpload(){
         const buf = await zf.async("arraybuffer");
         out.push({ path: name, base64Content: arrayBufferToBase64(buf) });
       }
+    } else if(entry.editedText !== null){
+      // User edited this file's contents in the chip editor before pushing;
+      // use the edited text (and any rename) instead of the original bytes.
+      out.push({ path: entry.name, base64Content: utf8ToBase64(entry.editedText) });
     } else {
       const buf = await file.arrayBuffer();
-      out.push({ path: file.name, base64Content: arrayBufferToBase64(buf) });
+      out.push({ path: entry.name, base64Content: arrayBufferToBase64(buf) });
     }
   }
   return out;
@@ -3264,6 +3644,7 @@ async function openReviewModal(fullName, number){
   state.reviewComments = [];
   $("#reviewModalTitle").textContent = "Review PR #" + number;
   $("#reviewModalMeta").textContent = fullName;
+  $("#reviewChecksRow").innerHTML = "";
   $("#reviewBody").value = "";
   $("#reviewEventSelect").value = "COMMENT";
   $("#reviewSubmitStatus").textContent = "";
@@ -3277,14 +3658,51 @@ async function openReviewModal(fullName, number){
     state.reviewFiles = files;
     if(!files.length){
       filesEl.innerHTML = '<div class="empty-state"><i class="fa-regular fa-circle-question"></i><span>No file changes found.</span></div>';
-      return;
+    } else {
+      filesEl.innerHTML = files.map(f => reviewFileDiffHtml(f)).join("");
+      bindReviewDiffEvents(filesEl);
+      renderPendingComments();
     }
-    filesEl.innerHTML = files.map(f => reviewFileDiffHtml(f)).join("");
-    bindReviewDiffEvents(filesEl);
-    renderPendingComments();
   }catch(err){
     filesEl.innerHTML = '<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i><span>' + escapeHtml(err.message) + '</span></div>';
   }
+  loadPrChecks(fullName, number);
+}
+async function loadPrChecks(fullName, number){
+  const el = $("#reviewChecksRow");
+  try{
+    const pr = await ghFetch("/repos/" + fullName + "/pulls/" + number);
+    const sha = pr.head && pr.head.sha;
+    if(!sha) return;
+    el.innerHTML = await checkChipsHtml(fullName, sha);
+  }catch(err){
+    el.innerHTML = "";
+  }
+}
+async function checkChipsHtml(fullName, sha){
+  const chips = [];
+  try{
+    const checkRuns = await ghFetch("/repos/" + fullName + "/commits/" + sha + "/check-runs?per_page=50");
+    (checkRuns.check_runs || []).forEach(cr => {
+      let cls = "pending", label = cr.status === "completed" ? (cr.conclusion || "unknown") : cr.status;
+      if(cr.status === "completed"){
+        if(cr.conclusion === "success") cls = "success";
+        else if(cr.conclusion === "failure" || cr.conclusion === "timed_out" || cr.conclusion === "cancelled") cls = "failure";
+        else if(cr.conclusion === "neutral" || cr.conclusion === "skipped") cls = "neutral";
+        else cls = "unknown";
+      }
+      chips.push('<span class="check-chip"><span class="status-dot ' + cls + '"></span>' + escapeHtml(cr.name) + ': ' + escapeHtml(label) + '</span>');
+    });
+  }catch(e){}
+  try{
+    const statusData = await ghFetch("/repos/" + fullName + "/commits/" + sha + "/status");
+    (statusData.statuses || []).forEach(s => {
+      const cls = s.state === "success" ? "success" : s.state === "failure" || s.state === "error" ? "failure" : s.state === "pending" ? "pending" : "unknown";
+      chips.push('<span class="check-chip"><span class="status-dot ' + cls + '"></span>' + escapeHtml(s.context) + ': ' + escapeHtml(s.state) + '</span>');
+    });
+  }catch(e){}
+  if(!chips.length) return "";
+  return '<div class="hook-event-chips">' + chips.join("") + '</div>';
 }
 function reviewFileDiffHtml(f){
   const statusBadge = f.status === "added" ? "badge-success" : f.status === "removed" ? "badge-danger" : "badge-warning";
@@ -3520,6 +3938,7 @@ function bindCommitRowEvents(container, fullName){
 async function openCommitDetail(fullName, sha){
   $("#commitDetailSha").textContent = sha.slice(0,7);
   $("#commitDetailMeta").textContent = fullName;
+  $("#commitDetailChecks").innerHTML = "";
   const bodyEl = $("#commitDetailBody");
   bodyEl.innerHTML = '<div class="loading-row"><span class="spinner"></span> Loading commit…</div>';
   $("#commitDetailBackdrop").classList.add("show");
@@ -3533,12 +3952,13 @@ async function openCommitDetail(fullName, sha){
     const files = data.files || [];
     if(!files.length){
       bodyEl.innerHTML = msgHtml + '<div class="empty-state"><i class="fa-regular fa-circle-question"></i><span>No file changes in this commit.</span></div>';
-      return;
+    } else {
+      bodyEl.innerHTML = msgHtml + files.map(f => fileDiffHtml(f)).join("");
     }
-    bodyEl.innerHTML = msgHtml + files.map(f => fileDiffHtml(f)).join("");
   }catch(err){
     bodyEl.innerHTML = '<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i><span>' + escapeHtml(err.message) + '</span></div>';
   }
+  checkChipsHtml(fullName, sha).then(html => { $("#commitDetailChecks").innerHTML = html; }).catch(() => {});
 }
 function fileDiffHtml(f){
   const statusBadge = f.status === "added" ? "badge-success" : f.status === "removed" ? "badge-danger" : "badge-warning";
@@ -4050,6 +4470,279 @@ async function markAllNotificationsRead(){
   });
 }
 
+/* ===================== Webhooks ===================== */
+const HOOK_EVENTS = ["push","pull_request","issues","issue_comment","release","create","delete","fork","star","watch","workflow_run","deployment_status"];
+function renderHookEventChips(){
+  const wrap = $("#hookEventChips");
+  wrap.innerHTML = HOOK_EVENTS.map(ev => '<label class="hook-event-chip" style="cursor:pointer;"><input type="checkbox" class="hook-event-check" value="' + ev + '" style="margin-right:4px;">' + ev + '</label>').join("");
+}
+async function loadWebhooks(){
+  const fullName = $("#hookRepoSelect").value;
+  const el = $("#hookList");
+  const warnEl = $("#hookScopeWarning");
+  warnEl.style.display = "none";
+  warnEl.innerHTML = "";
+  if(!fullName){ el.innerHTML = '<div class="empty-state"><i class="fa-solid fa-satellite-dish"></i><span>Select a repository to view its webhooks.</span></div>'; return; }
+  el.innerHTML = '<div class="loading-row"><span class="spinner"></span> Loading…</div>';
+  try{
+    const hooks = await ghFetch("/repos/" + fullName + "/hooks");
+    if(!hooks.length){ el.innerHTML = '<div class="empty-state"><i class="fa-regular fa-circle-question"></i><span>No webhooks configured for this repository.</span></div>'; return; }
+    el.innerHTML = hooks.map(h => hookRowHtml(h)).join("");
+    bindHookRowEvents(el, fullName);
+  }catch(err){
+    if(err.isPermission || err.status === 403 || err.status === 404){
+      warnEl.style.display = "block";
+      warnEl.innerHTML = '<div class="card" style="border-color:var(--warning);margin-bottom:0;"><p class="hint mt-0" style="color:var(--text);"><i class="fa-solid fa-triangle-exclamation" style="color:var(--warning);"></i> Managing webhooks needs admin access to this repository, which your token does not have. Use a token with the <code>admin:repo_hook</code> scope or admin permission on the repo.</p></div>';
+      el.innerHTML = '<div class="empty-state"><i class="fa-solid fa-lock"></i><span>Insufficient permission to view webhooks.</span></div>';
+    } else {
+      el.innerHTML = '<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i><span>' + escapeHtml(err.message) + '</span></div>';
+    }
+  }
+}
+function hookRowHtml(h){
+  const events = (h.events || []).map(ev => '<span class="hook-event-chip">' + escapeHtml(ev) + '</span>').join("");
+  const lastDelivery = h.last_response && h.last_response.code != null ? h.last_response.code : null;
+  let statusHtml = '<span class="status-dot inactive"></span>No deliveries yet';
+  if(lastDelivery != null){
+    const ok = lastDelivery >= 200 && lastDelivery < 300;
+    statusHtml = '<span class="status-dot ' + (ok ? "success" : "failure") + '"></span>Last delivery: ' + lastDelivery;
+  }
+  return '<div class="repo-item" data-hook-id="' + h.id + '">' +
+    '<div class="repo-main">' +
+      '<div class="repo-name"><i class="fa-solid fa-satellite-dish"></i> ' + escapeHtml(h.config && h.config.url || "No URL") +
+      (h.active ? ' <span class="badge badge-success">Active</span>' : ' <span class="badge badge-danger">Disabled</span>') + '</div>' +
+      '<div class="repo-meta"><span>' + statusHtml + '</span></div>' +
+      '<div class="hook-event-chips">' + events + '</div>' +
+    '</div>' +
+    '<div class="repo-actions">' +
+      '<button class="btn btn-sm btn-ghost" data-test-hook="' + h.id + '"><i class="fa-solid fa-paper-plane"></i> Test</button>' +
+      '<button class="btn btn-sm btn-danger" data-delete-hook="' + h.id + '"><i class="fa-solid fa-trash"></i> Delete</button>' +
+    '</div>' +
+  '</div>';
+}
+function bindHookRowEvents(container, fullName){
+  $all("[data-test-hook]", container).forEach(btn => btn.addEventListener("click", () => testWebhook(fullName, btn.dataset.testHook)));
+  $all("[data-delete-hook]", container).forEach(btn => btn.addEventListener("click", () => confirmDeleteWebhook(fullName, btn.dataset.deleteHook)));
+}
+async function testWebhook(fullName, hookId){
+  try{
+    await ghFetch("/repos/" + fullName + "/hooks/" + hookId + "/tests", { method: "POST" });
+    toast("success", "Test ping sent.");
+  }catch(err){
+    toast("error", err.message);
+  }
+}
+function confirmDeleteWebhook(fullName, hookId){
+  openConfirmModal({
+    heading: "Delete webhook",
+    body: "This will permanently delete this webhook from " + fullName + ". This cannot be undone.",
+    onConfirm: async () => {
+      try{
+        await ghFetch("/repos/" + fullName + "/hooks/" + hookId, { method: "DELETE" });
+        toast("success", "Webhook deleted.");
+        logActivity("success", "Deleted webhook on " + fullName);
+        loadWebhooks();
+      }catch(err){
+        toast("error", err.message);
+      }
+    }
+  });
+}
+async function createWebhook(){
+  const fullName = $("#hookRepoSelect").value;
+  const url = $("#hookUrlInput").value.trim();
+  const statusEl = $("#hookCreateStatus");
+  if(!fullName){ statusEl.textContent = "Select a repository first."; return; }
+  if(!url){ statusEl.textContent = "Payload URL is required."; return; }
+  const events = $all(".hook-event-check").filter(c => c.checked).map(c => c.value);
+  if(!events.length){ statusEl.textContent = "Select at least one event."; return; }
+  const contentType = $("#hookContentType").value === "form" ? "x-www-form-urlencoded" : "json";
+  const secret = $("#hookSecretInput").value.trim();
+  const btn = $("#hookCreateBtn");
+  btn.disabled = true;
+  statusEl.textContent = "Creating…";
+  try{
+    const config = { url, content_type: contentType, insecure_ssl: "0" };
+    if(secret) config.secret = secret;
+    await ghFetch("/repos/" + fullName + "/hooks", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({ name: "web", active: $("#hookActiveCheck").checked, events, config })
+    });
+    statusEl.textContent = "Webhook created.";
+    toast("success", "Webhook created.");
+    logActivity("success", "Created webhook on " + fullName);
+    $("#hookUrlInput").value = "";
+    $("#hookSecretInput").value = "";
+    $all(".hook-event-check").forEach(c => c.checked = false);
+    loadWebhooks();
+  }catch(err){
+    statusEl.textContent = err.message;
+    toast("error", err.message);
+  }finally{
+    btn.disabled = false;
+  }
+}
+
+/* ===================== Deployments ===================== */
+function deployStatusInfo(state){
+  const map = {
+    success: ["success","Success"], failure: ["failure","Failure"], error: ["failure","Error"],
+    pending: ["pending","Pending"], in_progress: ["pending","In progress"], queued: ["pending","Queued"],
+    inactive: ["inactive","Inactive"]
+  };
+  return map[state] || ["unknown", state || "Unknown"];
+}
+async function loadDeployments(){
+  const fullName = $("#depRepoSelect").value;
+  const el = $("#depList");
+  if(!fullName){ el.innerHTML = '<div class="empty-state"><i class="fa-solid fa-rocket"></i><span>Select a repository to view its deployments.</span></div>'; return; }
+  el.innerHTML = '<div class="loading-row"><span class="spinner"></span> Loading…</div>';
+  try{
+    const deployments = await ghFetch("/repos/" + fullName + "/deployments?per_page=30");
+    if(!deployments.length){ el.innerHTML = '<div class="empty-state"><i class="fa-regular fa-circle-question"></i><span>No deployments found for this repository.</span></div>'; return; }
+    el.innerHTML = '<div class="loading-row"><span class="spinner"></span> Loading statuses…</div>';
+    const rows = await Promise.all(deployments.map(async d => {
+      let latest = null;
+      try{
+        const statuses = await ghFetch("/repos/" + fullName + "/deployments/" + d.id + "/statuses?per_page=1");
+        latest = statuses && statuses[0] ? statuses[0] : null;
+      }catch(e){}
+      return deploymentRowHtml(d, latest);
+    }));
+    el.innerHTML = rows.join("");
+  }catch(err){
+    el.innerHTML = '<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i><span>' + escapeHtml(err.message) + '</span></div>';
+  }
+}
+function deploymentRowHtml(d, latest){
+  const [cls, label] = deployStatusInfo(latest ? latest.state : "unknown");
+  const envBadge = '<span class="badge badge-public">' + escapeHtml(d.environment || "production") + '</span>';
+  return '<div class="repo-item">' +
+    '<div class="repo-main">' +
+      '<div class="repo-name"><span class="status-dot ' + cls + '"></span>' + escapeHtml(label) + ' ' + envBadge + '</div>' +
+      '<div class="repo-meta"><span><code>' + escapeHtml((d.sha||"").slice(0,7)) + '</code></span>' +
+      '<span><i class="fa-regular fa-clock"></i> ' + timeAgo(d.created_at) + '</span>' +
+      (d.creator ? '<span><i class="fa-regular fa-user"></i> ' + escapeHtml(d.creator.login) + '</span>' : '') + '</div>' +
+    '</div>' +
+    (latest && latest.log_url ? '<div class="repo-actions"><a class="btn btn-sm btn-ghost" href="' + latest.log_url + '" target="_blank" rel="noopener"><i class="fa-solid fa-up-right-from-square"></i> Logs</a></div>' : '') +
+  '</div>';
+}
+
+/* ===================== Repository Insights ===================== */
+function simpleBarChart(values, labels){
+  if(!values.length) return '<div class="empty-state"><span>No data available yet.</span></div>';
+  const max = Math.max(...values, 1);
+  const bars = values.map(v => '<div class="bar" style="height:' + Math.max(2, Math.round((v/max)*110)) + 'px" title="' + v + '"></div>').join("");
+  const lbls = labels && labels.length ? '<div class="bar-chart-labels"><span>' + escapeHtml(labels[0]) + '</span><span>' + escapeHtml(labels[labels.length-1]) + '</span></div>' : "";
+  return '<div class="bar-chart">' + bars + '</div>' + lbls;
+}
+async function loadInsights(){
+  const fullName = $("#insRepoSelect").value;
+  const warnEl = $("#insScopeWarning");
+  warnEl.style.display = "none";
+  warnEl.innerHTML = "";
+  if(!fullName){
+    $("#insViewsStats").innerHTML = ""; $("#insViewsChart").innerHTML = "";
+    $("#insClonesStats").innerHTML = ""; $("#insClonesChart").innerHTML = "";
+    $("#insContributors").innerHTML = '<div class="empty-state"><i class="fa-solid fa-users"></i><span>Select a repository to view contributor stats.</span></div>';
+    $("#insHeatmap").innerHTML = '<div class="empty-state"><i class="fa-solid fa-table-cells"></i><span>Select a repository to view commit activity.</span></div>';
+    return;
+  }
+  $("#insViewsStats").innerHTML = '<div class="loading-row"><span class="spinner"></span> Loading…</div>';
+  $("#insClonesStats").innerHTML = "";
+  $("#insContributors").innerHTML = '<div class="loading-row"><span class="spinner"></span> Loading…</div>';
+  $("#insHeatmap").innerHTML = '<div class="loading-row"><span class="spinner"></span> Loading…</div>';
+  try{
+    const views = await ghFetch("/repos/" + fullName + "/traffic/views");
+    renderTrafficBlock(views, "insViewsStats", "insViewsChart", "views", "uniques");
+  }catch(err){
+    handleInsightsError(err, warnEl, "insViewsStats", "insViewsChart");
+  }
+  try{
+    const clones = await ghFetch("/repos/" + fullName + "/traffic/clones");
+    renderTrafficBlock(clones, "insClonesStats", "insClonesChart", "clones", "uniques");
+  }catch(err){
+    handleInsightsError(err, warnEl, "insClonesStats", "insClonesChart");
+  }
+  try{
+    const contributors = await ghFetch("/repos/" + fullName + "/stats/contributors");
+    renderContributors(contributors);
+  }catch(err){
+    $("#insContributors").innerHTML = '<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i><span>' + escapeHtml(err.message) + '</span></div>';
+  }
+  loadCommitHeatmap(fullName);
+}
+function handleInsightsError(err, warnEl, statsId, chartId){
+  if(err.isPermission || err.status === 403){
+    warnEl.style.display = "block";
+    warnEl.innerHTML = '<div class="card" style="border-color:var(--warning);margin-bottom:0;"><p class="hint mt-0" style="color:var(--text);"><i class="fa-solid fa-triangle-exclamation" style="color:var(--warning);"></i> Traffic data needs push access to this repository. Your token may not have sufficient permission.</p></div>';
+    $("#"+statsId).innerHTML = '<div class="empty-state"><i class="fa-solid fa-lock"></i><span>No permission to view traffic data.</span></div>';
+  } else {
+    $("#"+statsId).innerHTML = '<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i><span>' + escapeHtml(err.message) + '</span></div>';
+  }
+  $("#"+chartId).innerHTML = "";
+}
+function renderTrafficBlock(data, statsId, chartId, listKey, uniqueKey){
+  const entries = data[listKey] || [];
+  const totalCount = data.count || 0;
+  const totalUnique = data.uniques || 0;
+  $("#"+statsId).innerHTML =
+    '<div class="insight-stat-box"><div class="num">' + totalCount + '</div><div class="lbl">Total ' + listKey + '</div></div>' +
+    '<div class="insight-stat-box"><div class="num">' + totalUnique + '</div><div class="lbl">Unique visitors</div></div>';
+  const values = entries.map(e => e.count);
+  const labels = entries.map(e => new Date(e.timestamp).toLocaleDateString(undefined, {month:"short", day:"numeric"}));
+  $("#"+chartId).innerHTML = simpleBarChart(values, labels);
+}
+function renderContributors(contributors){
+  const el = $("#insContributors");
+  if(!contributors || !contributors.length){ el.innerHTML = '<div class="empty-state"><i class="fa-regular fa-circle-question"></i><span>No contributor data available yet. GitHub may still be computing statistics, try again shortly.</span></div>'; return; }
+  const sorted = contributors.slice().sort((a,b) => b.total - a.total).slice(0, 15);
+  el.innerHTML = sorted.map(c => {
+    const login = c.author ? c.author.login : "Unknown";
+    const avatar = c.author ? c.author.avatar_url : "";
+    return '<div class="contrib-row">' +
+      (avatar ? '<img class="contrib-avatar" src="' + avatar + '" alt="">' : '<i class="fa-regular fa-user"></i>') +
+      '<div style="flex:1;"><strong>' + escapeHtml(login) + '</strong></div>' +
+      '<span class="badge badge-public">' + c.total + ' commits</span>' +
+    '</div>';
+  }).join("");
+}
+async function loadCommitHeatmap(fullName){
+  const el = $("#insHeatmap");
+  try{
+    const since = new Date();
+    since.setDate(since.getDate() - 84);
+    const commits = await ghFetch("/repos/" + fullName + "/commits?per_page=100&since=" + since.toISOString());
+    const counts = {};
+    commits.forEach(c => {
+      const date = (c.commit.author && c.commit.author.date) || (c.commit.committer && c.commit.committer.date);
+      if(!date) return;
+      const day = date.slice(0,10);
+      counts[day] = (counts[day] || 0) + 1;
+    });
+    const cells = [];
+    for(let i = 83; i >= 0; i--){
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const key = d.toISOString().slice(0,10);
+      const count = counts[key] || 0;
+      let level = "";
+      if(count > 0 && count <= 1) level = "l1";
+      else if(count <= 3) level = "l2";
+      else if(count <= 6) level = "l3";
+      else if(count > 6) level = "l4";
+      cells.push('<div class="heatmap-cell ' + level + '" title="' + key + ': ' + count + ' commit' + (count===1?"":"s") + '"></div>');
+    }
+    el.innerHTML = '<div class="heatmap-grid">' + cells.join("") + '</div>' +
+      '<div class="heatmap-legend"><span>Less</span>' +
+      '<span class="heatmap-cell"></span><span class="heatmap-cell l1"></span><span class="heatmap-cell l2"></span><span class="heatmap-cell l3"></span><span class="heatmap-cell l4"></span>' +
+      '<span>More</span><span style="margin-left:10px;">Approximated from commit history (last 84 days, default branch)</span></div>';
+  }catch(err){
+    el.innerHTML = '<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i><span>' + escapeHtml(err.message) + '</span></div>';
+  }
+}
+
 /* ===================== Actions / Workflows ===================== */
 async function loadWorkflows(){
   const fullName = $("#actRepoSelect").value;
@@ -4498,6 +5191,93 @@ function removeCopilotTypingIndicator(){
   if(el) el.remove();
 }
 
+/* ===================== Copilot repository context ===================== */
+const copilotContext = { repo: null, filePath: null, fileContent: null };
+function populateCopilotRepoSelect(){
+  const sel = $("#copilotRepoSelect");
+  if(!sel) return;
+  if(!state.token || !state.repos.length){
+    sel.innerHTML = '<option value="">' + (state.token ? "No repositories available" : "Connect to GitHub first…") + '</option>';
+    return;
+  }
+  const current = sel.value;
+  sel.innerHTML = '<option value="">None</option>' +
+    state.repos.map(r => '<option value="' + escapeHtml(r.full_name) + '">' + escapeHtml(r.full_name) + '</option>').join("");
+  if(current) sel.value = current;
+}
+async function onCopilotRepoChange(){
+  const fullName = $("#copilotRepoSelect").value;
+  const fileSel = $("#copilotFileSelect");
+  copilotContext.repo = fullName || null;
+  copilotContext.filePath = null;
+  copilotContext.fileContent = null;
+  updateCopilotContextHint();
+  if(!fullName){
+    fileSel.innerHTML = '<option value="">Select a repository first…</option>';
+    fileSel.disabled = true;
+    return;
+  }
+  fileSel.disabled = true;
+  fileSel.innerHTML = '<option value="">Loading files…</option>';
+  try{
+    const repo = state.repos.find(r => r.full_name === fullName);
+    const branch = (repo && repo.default_branch) || "main";
+    const branchInfo = await ghFetch("/repos/" + fullName + "/branches/" + encodeURIComponent(branch));
+    const data = await ghFetch("/repos/" + fullName + "/git/trees/" + branchInfo.commit.sha + "?recursive=1");
+    const files = (data.tree || []).filter(n => n.type === "blob").slice(0, 500);
+    if(!files.length){
+      fileSel.innerHTML = '<option value="">No files found</option>';
+      return;
+    }
+    fileSel.innerHTML = '<option value="">Select a file…</option>' +
+      files.map(f => '<option value="' + escapeHtml(f.path) + '">' + escapeHtml(f.path) + '</option>').join("");
+    fileSel.disabled = false;
+    copilotContext.branch = branch;
+  }catch(err){
+    fileSel.innerHTML = '<option value="">Couldn\'t load files</option>';
+    toast("error", "Couldn't load file list: " + err.message);
+  }
+}
+async function onCopilotFileChange(){
+  const path = $("#copilotFileSelect").value;
+  copilotContext.filePath = path || null;
+  copilotContext.fileContent = null;
+  if(!path){ updateCopilotContextHint(); return; }
+  updateCopilotContextHint("loading");
+  try{
+    const data = await ghFetch("/repos/" + copilotContext.repo + "/contents/" + path.split("/").map(encodeURIComponent).join("/") + "?ref=" + encodeURIComponent(copilotContext.branch));
+    let content = "";
+    try{ content = decodeURIComponent(escape(atob((data.content||"").replace(/\n/g,"")))); }
+    catch(e){ content = "(binary or unreadable file, contents omitted)"; }
+    copilotContext.fileContent = content.slice(0, 8000);
+    updateCopilotContextHint();
+  }catch(err){
+    copilotContext.fileContent = null;
+    toast("error", "Couldn't load file contents: " + err.message);
+    updateCopilotContextHint();
+  }
+}
+function updateCopilotContextHint(mode){
+  const hint = $("#copilotContextHint");
+  if(!hint) return;
+  if(mode === "loading"){ hint.textContent = "Loading file contents…"; return; }
+  if(copilotContext.repo && copilotContext.filePath && copilotContext.fileContent !== null){
+    hint.textContent = "Copilot will see " + copilotContext.repo + " / " + copilotContext.filePath + " with your next message.";
+  } else if(copilotContext.repo){
+    hint.textContent = "Repository selected. Pick a file to include its contents in your next message.";
+  } else {
+    hint.textContent = "Pick a repository and file to give Copilot its contents as context for your next message.";
+  }
+}
+function buildCopilotContextPrefix(){
+  if(!copilotContext.repo) return "";
+  let prefix = "Active repository: " + copilotContext.repo + ".";
+  if(copilotContext.filePath && copilotContext.fileContent !== null){
+    prefix += "\nSelected file: " + copilotContext.filePath + "\n```\n" + copilotContext.fileContent + "\n```";
+  }
+  return prefix;
+}
+
 function getCopilotModel(){
   const sel = $("#copilotModel").value;
   if(sel === "custom") return $("#copilotCustomModel").value.trim();
@@ -4528,8 +5308,10 @@ async function sendCopilotMessage(){
 
   try{
     const rules = copilotState.settings.rules || "You are Copilot, a helpful assistant for GitHub and GitPilot related tasks.";
+    const contextPrefix = buildCopilotContextPrefix();
+    const systemContent = contextPrefix ? rules + "\n\n" + contextPrefix : rules;
     const payloadMessages = [
-      { role:"system", content: rules },
+      { role:"system", content: systemContent },
       ...copilotState.messages.slice(-20).map(m => ({ role: m.role, content: m.content }))
     ];
     const resp = await fetch("https://openrouter.ai/api/v1/chat/completions", {
@@ -4598,6 +5380,8 @@ function bindCopilotEvents(){
     e.target.style.height = "auto";
     e.target.style.height = Math.min(e.target.scrollHeight, 120) + "px";
   });
+  $("#copilotRepoSelect").addEventListener("change", onCopilotRepoChange);
+  $("#copilotFileSelect").addEventListener("change", onCopilotFileChange);
   $("#copilotClearChatBtn").addEventListener("click", () => openConfirmModal({
     heading: "Clear Copilot chat",
     body: "This will remove all messages in this conversation from local storage.",
@@ -4623,6 +5407,7 @@ function init(){
   wireMarkdownToggle("piNewBody", "piNewBodyPreview", "piNewBodyPreviewBtn");
   wireMarkdownToggle("relNewBody", "relNewBodyPreview", "relNewBodyPreviewBtn");
   populateUploadRepoSelect();
+  populateCopilotRepoSelect();
   loadCopilotSettings();
   loadCopilotChat();
   bindCopilotEvents();
@@ -4819,10 +5604,17 @@ function init(){
 
   // Upload
   $("#uploadRepoSelect").addEventListener("change", (e) => {
+    if(e.target.value === "__create_new__"){ openInlineCreateRepoModal(); return; }
     if(e.target.value) populateBranches(e.target.value);
     else $("#uploadBranchSelect").innerHTML = '<option value="">-</option>';
     updateUploadButtonState();
   });
+  $("#ulcrCancelBtn").addEventListener("click", closeInlineCreateRepoModal);
+  $("#ulcrCreateBtn").addEventListener("click", submitInlineCreateRepo);
+  $("#uploadCreateRepoBackdrop").addEventListener("click", (e) => { if(e.target.id === "uploadCreateRepoBackdrop") closeInlineCreateRepoModal(); });
+  $("#chipEditorCancelBtn").addEventListener("click", closeChipEditor);
+  $("#chipEditorSaveBtn").addEventListener("click", saveChipEditor);
+  $("#chipEditorBackdrop").addEventListener("click", (e) => { if(e.target.id === "chipEditorBackdrop") closeChipEditor(); });
   $("#uploadBranchSelect").addEventListener("change", updateUploadButtonState);
   $("#dropzone").addEventListener("click", () => $("#fileInput").click());
   $("#dropzone").addEventListener("keydown", (e) => { if(e.key==="Enter"||e.key===" "){ e.preventDefault(); $("#fileInput").click(); } });
@@ -4872,6 +5664,20 @@ function init(){
   $("#notifRefreshBtn").addEventListener("click", loadNotifications);
   $("#notifShowAll").addEventListener("change", loadNotifications);
   $("#notifMarkAllBtn").addEventListener("click", markAllNotificationsRead);
+
+  // Webhooks
+  renderHookEventChips();
+  $("#hookRepoSelect").addEventListener("change", loadWebhooks);
+  $("#hookRefreshBtn").addEventListener("click", loadWebhooks);
+  $("#hookCreateBtn").addEventListener("click", createWebhook);
+
+  // Deployments
+  $("#depRepoSelect").addEventListener("change", loadDeployments);
+  $("#depRefreshBtn").addEventListener("click", loadDeployments);
+
+  // Insights
+  $("#insRepoSelect").addEventListener("change", loadInsights);
+  $("#insRefreshBtn").addEventListener("click", loadInsights);
 
   // Actions / Workflows
   $("#actRepoSelect").addEventListener("change", () => { loadWorkflows(); loadActionsVariables(); });
@@ -4953,6 +5759,7 @@ function init(){
     $("#manageEditorWrap").style.display = "none";
     $("#manageEditorEmpty").style.display = "flex";
     await loadManageTree();
+    if($("#manageTabOverview").classList.contains("active")) loadManageOverview();
   });
   $("#manageRefreshTreeBtn").addEventListener("click", loadManageTree);
   $("#manageNewFileBtn").addEventListener("click", newManageFile);
