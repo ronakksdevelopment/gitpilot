@@ -2945,7 +2945,7 @@ async function refreshManagePagesPanel(){
   const statusEl = $("#managePagesStatus");
   statusEl.textContent = "Checking Pages status…";
   const branchSel = $("#managePagesBranch");
-  branchSel.innerHTML = '<option value="main">main</option><option value="none">none</option>';
+  branchSel.innerHTML = '<option value="main">main</option><option value="none" style="color:#e05a6e;">None</option>';
   const info = await fetchPagesInfo(repo.full_name);
   statusEl.innerHTML = pagesStatusHtml(info);
   if(info.enabled && info.data.source){
