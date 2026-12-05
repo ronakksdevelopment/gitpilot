@@ -426,8 +426,8 @@ input[type="range"]::-moz-range-track{
 .manage-modal{display:flex;flex-direction:column;max-height:86vh;overflow:hidden;}
 .manage-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
 .manage-head h3{margin:0;}
-.manage-files-top{flex-shrink:0;max-height:38vh;overflow-y:auto;}
-.manage-body{display:flex;gap:16px;flex:1;min-height:260px;overflow:hidden;margin-top:12px;}
+.manage-files-top{flex-shrink:0;max-height:30vh;overflow-y:auto;}
+.manage-body{display:flex;gap:16px;flex:1 1 auto;min-height:260px;overflow:hidden;margin-top:12px;}
 .manage-tree-col{width:280px;flex-shrink:0;display:flex;flex-direction:column;border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;}
 .manage-tree-toolbar{display:flex;gap:6px;padding:8px;border-bottom:1px solid var(--border);background:var(--bg-soft,rgba(0,0,0,.015));}
 .manage-tree-toolbar select{flex:1;font-size:.78rem;padding:6px 8px;}
@@ -2945,15 +2945,14 @@ async function refreshManagePagesPanel(){
   const statusEl = $("#managePagesStatus");
   statusEl.textContent = "Checking Pages status…";
   const branchSel = $("#managePagesBranch");
-  const srcSel = $("#manageBranchSelect");
-  branchSel.innerHTML = srcSel.innerHTML || ('<option value="' + escapeHtml(repo.default_branch || "main") + '">' + escapeHtml(repo.default_branch || "main") + '</option>');
+  branchSel.innerHTML = '<option value="main">main</option><option value="none">none</option>';
   const info = await fetchPagesInfo(repo.full_name);
   statusEl.innerHTML = pagesStatusHtml(info);
   if(info.enabled && info.data.source){
-    if([...branchSel.options].some(o => o.value === info.data.source.branch)) branchSel.value = info.data.source.branch;
+    branchSel.value = info.data.source.branch === "main" ? "main" : "none";
     $("#managePagesPath").value = info.data.source.path || "/";
   } else {
-    branchSel.value = repo.default_branch || branchSel.value;
+    branchSel.value = "none";
   }
   repo.has_pages = !!info.enabled;
   repo._pagesUrl = info.enabled ? info.data.html_url : null;
