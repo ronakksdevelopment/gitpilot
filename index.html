@@ -444,14 +444,14 @@ input[type="range"]::-moz-range-track{
 .tree-node-row:hover .tree-node-actions{display:flex;}
 .tree-node-actions button{background:none;border:none;color:inherit;opacity:.75;cursor:pointer;font-size:.78rem;padding:2px 4px;}
 .tree-node-actions button:hover{opacity:1;}
-.manage-editor-col{flex:1;display:flex;flex-direction:column;min-width:0;}
+.manage-editor-col{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;}
 .manage-editor-toolbar{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;}
 .manage-editor-path{font-size:.8rem;color:var(--text-muted);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .manage-editor-path strong{color:var(--text);}
 #manageFileEditor{
-  flex:1;width:100%;min-height:320px;resize:vertical;font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+  flex:1;width:100%;height:0;min-height:0;max-height:100%;resize:vertical;font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
   font-size:.82rem;line-height:1.55;padding:12px;border-radius:var(--radius-sm);border:1px solid var(--border);
-  background:var(--bg,#fff);color:var(--text);tab-size:2;
+  background:var(--bg,#fff);color:var(--text);tab-size:2;box-sizing:border-box;overflow:auto;white-space:pre;word-wrap:normal;
 }
 .manage-empty-editor{flex:1;display:flex;align-items:center;justify-content:center;color:var(--text-muted);flex-direction:column;gap:10px;border:1px dashed var(--border);border-radius:var(--radius-sm);}
 .manage-empty-editor i{font-size:1.8rem;color:var(--lavender);}
@@ -632,9 +632,22 @@ input[type="range"]::-moz-range-track{
 .heatmap-legend{display:flex;align-items:center;gap:4px;font-size:.72rem;color:var(--text-muted);margin-top:8px;}
 
 /* ---------- Changelog / About ---------- */
-.changelog-entry{border-left:3px solid var(--violet);padding-left:14px;margin-bottom:18px;}
-.changelog-entry h4{margin:0 0 6px 0;}
-.changelog-entry ul{margin:8px 0 0 0;padding-left:18px;color:var(--text-muted);font-size:.92rem;line-height:1.6;}
+.changelog-timeline{position:relative;padding-left:26px;}
+.changelog-timeline::before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:2px;background:var(--border);}
+.changelog-entry{position:relative;padding-bottom:26px;}
+.changelog-entry:last-child{padding-bottom:0;}
+.changelog-entry::before{content:"";position:absolute;left:-26px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--violet);border:3px solid var(--card-bg,var(--bg,#fff));box-shadow:0 0 0 2px var(--violet);}
+.changelog-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;}
+.changelog-head h4{margin:0;font-size:1rem;}
+.changelog-version{font-weight:700;font-size:.78rem;letter-spacing:.02em;color:var(--violet);background:color-mix(in srgb, var(--violet) 14%, transparent);padding:3px 9px;border-radius:999px;}
+.changelog-entry h4{margin:0;font-size:1rem;}
+.changelog-entry ul{margin:0;padding-left:18px;color:var(--text-muted);font-size:.88rem;line-height:1.75;}
+.changelog-entry li{margin-bottom:2px;}
+.changelog-rule-card{border-left:3px solid var(--violet);}
+.changelog-rule-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:4px;}
+.changelog-rule-item{border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;}
+.changelog-rule-item .r-name{font-weight:700;font-size:.8rem;color:var(--violet);display:block;margin-bottom:4px;}
+.changelog-rule-item .r-point{font-size:.82rem;color:var(--text-muted);line-height:1.5;}
 
 /* ---------- Copilot ---------- */
 .copilot-layout{
@@ -805,7 +818,7 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
       <img src="" alt="GitPilot logo" class="gitpilot-logo-img">
       <div class="brand-text">
         <strong>GitPilot</strong>
-        <span class="beta-badge" style="background:var(--green,#22c55e);color:#fff;">v1.8.0</span>
+        <span class="beta-badge" style="background:var(--green,#22c55e);color:#fff;">v1.9.0</span>
       </div>
     </div>
     <div class="org-switcher" id="orgSwitcherWrap" style="display:none;">
@@ -1626,137 +1639,159 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
         </div>
       </div>
       <div class="card">
-        <div class="changelog-entry">
-          <h4>v1.8.0: Copilot Context &amp; Upload Improvements <span class="badge badge-success">Stable</span></h4>
-          <ul>
-            <li>Added a GitHub-style commit activity heatmap to the Insights page, built from commit history with date labels, intensity levels and a legend</li>
-            <li>Copilot now has a repository and file picker. Pick a repo and file and its contents are sent along as context with your next message</li>
-            <li>The Upload Files page can now create a brand new repository right from the repository dropdown, without leaving the page</li>
-            <li>Uploaded file chips now support rename and view/edit actions. Edited text is used when you push, and renamed files use the new path</li>
-            <li>Verified the logo and favicon are populated correctly at runtime by applyLogoImages. No changes were needed, branding was already working as intended</li>
-          </ul>
+        <div class="changelog-timeline">
+          <div class="changelog-entry">
+            <div class="changelog-head"><span class="changelog-version">v1.9.0</span><h4>Repo Fixes</h4><span class="badge badge-success">Stable</span></div>
+            <ul>
+              <li>Fixed the Files editor breaking its box on large pastes</li>
+              <li>Pressing Esc with unsaved changes now asks before closing</li>
+              <li>Added a Reload button to refresh the open repo view</li>
+              <li>Removed the last native popups in favor of GitPilot's own</li>
+            </ul>
+          </div>
+          <div class="changelog-entry">
+            <div class="changelog-head"><span class="changelog-version">v1.8.0</span><h4>Copilot Context</h4><span class="badge badge-success">Stable</span></div>
+            <ul>
+              <li>Added a commit activity heatmap to the Insights page</li>
+              <li>Copilot can now attach a repo file as context</li>
+              <li>Upload Files can create a new repository inline</li>
+              <li>Upload chips now support rename and quick edit</li>
+              <li>Confirmed logo and favicon load correctly at runtime</li>
+            </ul>
+          </div>
+          <div class="changelog-entry">
+            <div class="changelog-head"><span class="changelog-version">v1.7.0</span><h4>Webhooks &amp; Insights</h4><span class="badge badge-success">Stable</span></div>
+            <ul>
+              <li>New Webhooks page to create, test and delete hooks</li>
+              <li>New Deployments page tracking status per environment</li>
+              <li>Commit statuses and check runs now show in reviews</li>
+              <li>New Insights page with traffic, clones and contributors</li>
+              <li>Manage repository now opens on the Overview tab</li>
+              <li>Fixed the Files tab breaking out of its box</li>
+            </ul>
+          </div>
+          <div class="changelog-entry">
+            <div class="changelog-head"><span class="changelog-version">v1.6.0</span><h4>Reviews</h4><span class="badge badge-success">Stable</span></div>
+            <ul>
+              <li>Inline pull request reviews with line-level comments</li>
+              <li>Edit repo name, description, default branch and topics</li>
+              <li>Manage collaborators and their permission levels directly</li>
+              <li>Markdown preview for PRs, issues and releases</li>
+              <li>Switch between organizations and teams from one place</li>
+            </ul>
+          </div>
+          <div class="changelog-entry">
+            <div class="changelog-head"><span class="changelog-version">v1.5.0</span><h4>History</h4><span class="badge badge-success">Stable</span></div>
+            <ul>
+              <li>New Commits page with history and a diff viewer</li>
+              <li>New Branches page to create, delete and compare</li>
+              <li>New Releases page to manage releases and tags</li>
+              <li>New Gists page to browse, create and edit gists</li>
+              <li>New Notifications inbox with read and unread status</li>
+            </ul>
+          </div>
+          <div class="changelog-entry">
+            <div class="changelog-head"><span class="changelog-version">v1.4.0</span><h4>Save Fixes</h4><span class="badge badge-success">Stable</span></div>
+            <ul>
+              <li>New files now check for a path clash first</li>
+              <li>Fixed a save silently overwriting someone else's changes</li>
+              <li>Clearer error messages on save, rename and delete</li>
+              <li>General stability pass across the Manage repository view</li>
+            </ul>
+          </div>
+          <div class="changelog-entry">
+            <div class="changelog-head"><span class="changelog-version">v1.3.0</span><h4>Token Setup</h4><span class="badge badge-success">Stable</span></div>
+            <ul>
+              <li>Separate Fine-grained and Classic tabs when connecting</li>
+              <li>Each tab now remembers its own draft token</li>
+              <li>Polished contrast and borders on the connect screen</li>
+              <li>Create Repository panel now matches other card widths</li>
+              <li>Manage repository dialog now fills the whole screen</li>
+            </ul>
+          </div>
+          <div class="changelog-entry">
+            <div class="changelog-head"><span class="changelog-version">v1.2.0</span><h4>Repo Manager</h4><span class="badge badge-success">Stable</span></div>
+            <ul>
+              <li>New Manage view to browse and edit repo files</li>
+              <li>Toggle a repo public or private, and Pages too</li>
+              <li>Star or unstar any repository from the repo list</li>
+              <li>Clearer permission errors and a token scopes view</li>
+            </ul>
+          </div>
+          <div class="changelog-entry">
+            <div class="changelog-head"><span class="changelog-version">v1.1.0</span><h4>Polish</h4><span class="badge badge-success">Stable</span></div>
+            <ul>
+              <li>Removed an install flow that crashed on home screens</li>
+              <li>Fixed Copilot's layout and sizing on mobile screens</li>
+              <li>Swapped browser-default form controls for a themed look</li>
+              <li>Fixed a bug that shrank checkboxes nearly invisible</li>
+            </ul>
+          </div>
+          <div class="changelog-entry">
+            <div class="changelog-head"><span class="changelog-version">v1.0.0</span><h4>Stable Release</h4><span class="badge badge-success">Stable</span></div>
+            <ul>
+              <li>GitPilot moves from beta to a stable release</li>
+              <li>New Copilot page with an AI chat assistant</li>
+              <li>App icon and favicon now follow your theme</li>
+              <li>General stability and polish fixes across the app</li>
+            </ul>
+          </div>
+          <div class="changelog-entry">
+            <div class="changelog-head"><span class="changelog-version">v0.9.0</span><h4>Setup Flow</h4><span class="badge badge-warning">Beta</span></div>
+            <ul>
+              <li>New one-time setup flow for connecting a token</li>
+              <li>Token stays saved in this browser, never elsewhere</li>
+              <li>Skip for now option to dismiss setup entirely</li>
+              <li>Token is validated upfront, with a clear error</li>
+            </ul>
+          </div>
+          <div class="changelog-entry">
+            <div class="changelog-head"><span class="changelog-version">v0.8.0</span><h4>Token Setup</h4><span class="badge badge-warning">Beta</span></div>
+            <ul>
+              <li>Quick link to GitHub's token creation page</li>
+              <li>Create Repository now lives in one consistent place</li>
+              <li>Added scope hints to make setup clearer</li>
+              <li>Clearer errors when a token is invalid or expired</li>
+            </ul>
+          </div>
+          <div class="changelog-entry">
+            <div class="changelog-head"><span class="changelog-version">v0.7.0</span><h4>UI Pass</h4><span class="badge badge-warning">Beta</span></div>
+            <ul>
+              <li>Cleaned up stray punctuation for a plainer tone</li>
+              <li>Version number now matches across every page</li>
+              <li>Dashboard stat cards now line up evenly</li>
+              <li>Checked that every color follows the active theme</li>
+            </ul>
+          </div>
+          <div class="changelog-entry">
+            <div class="changelog-head"><span class="changelog-version">v0.6.0</span><h4>Fine-Grained Tokens</h4><span class="badge badge-warning">Beta</span></div>
+            <ul>
+              <li>Browse, create, close and merge pull requests and issues</li>
+              <li>View and trigger Actions workflows, manage repo variables</li>
+              <li>Create encrypted secrets and turn on GitHub Pages</li>
+              <li>Review and resolve Dependabot and secret-scanning alerts</li>
+            </ul>
+          </div>
+          <div class="changelog-entry">
+            <div class="changelog-head"><span class="changelog-version">v0.5.0</span><h4>Initial Beta</h4><span class="badge badge-warning">Beta</span></div>
+            <ul>
+              <li>Connect with a Personal Access Token, validated live</li>
+              <li>Browse, search, sort and filter your repositories</li>
+              <li>Upload files or an entire ZIP into a repo</li>
+              <li>Local activity log, with no credentials ever stored</li>
+            </ul>
+          </div>
         </div>
-        <div class="changelog-entry">
-          <h4>v1.7.0: Webhooks &amp; Insights <span class="badge badge-success">Stable</span></h4>
-          <ul>
-            <li>New Webhooks page to create, test and delete repository webhooks</li>
-            <li>New Deployments page tracking environment and status per release</li>
-            <li>Commit statuses and check runs now show in commits and PR reviews</li>
-            <li>New Insights page with traffic, clones, contributors and a commit heatmap</li>
-            <li>Manage repository view now opens to a README Overview tab</li>
-            <li>Fixed a layout bug where the Files tab's tree and editor could break out of their box and scroll the whole dialog instead of just themselves</li>
-          </ul>
-        </div>
-        <div class="changelog-entry">
-          <h4>v1.6.0: Reviews &amp; Collaboration <span class="badge badge-success">Stable</span></h4>
-          <ul>
-            <li>Inline PR reviews with line comments, approve and request changes</li>
-            <li>Repository settings editing: name, description, default branch and topics</li>
-            <li>Collaborator management with permission levels, right from Manage</li>
-            <li>Markdown preview for pull request, issue and release descriptions</li>
-            <li>Organization and team switcher to browse any org's repositories</li>
-          </ul>
-        </div>
-        <div class="changelog-entry">
-          <h4>v1.5.0: History &amp; Notifications <span class="badge badge-success">Stable</span></h4>
-          <ul>
-            <li>New Commits page with full history, branch filtering and a diff viewer per commit</li>
-            <li>New Branches page to create, delete and compare branches</li>
-            <li>New Releases page to manage releases and tags</li>
-            <li>New Gists page to browse, create, edit and delete gists</li>
-            <li>New Notifications inbox with read/unread status and mark-as-read</li>
-          </ul>
-        </div>
-        <div class="changelog-entry">
-          <h4>v1.4.0: File Save Fixes <span class="badge badge-success">Stable</span></h4>
-          <ul>
-            <li>Creating a new file now checks the path first, with a clear error if it's taken</li>
-            <li>Fixed a crash where saving could silently overwrite someone else's changes</li>
-            <li>Clearer error messages across every file save, rename and delete action</li>
-            <li>General stability fixes to the Manage repository view</li>
-          </ul>
-        </div>
-        <div class="changelog-entry">
-          <h4>v1.3.0: Dual Token Setup <span class="badge badge-success">Stable</span></h4>
-          <ul>
-            <li>Separate Fine-grained and Classic tabs when connecting, each with guidance</li>
-            <li>Drafts are remembered per tab, so switching never loses either token</li>
-            <li>Polished the connection screen's contrast and borders in dark mode</li>
-            <li>Create Repository panel now matches every other card's full width</li>
-            <li>Manage repository dialog now fully covers the screen on every device</li>
-          </ul>
-        </div>
-        <div class="changelog-entry">
-          <h4>v1.2.0: Repo Manager &amp; Permissions <span class="badge badge-success">Stable</span></h4>
-          <ul>
-            <li>New "Manage" view to browse, open and edit repository files</li>
-            <li>Flip a repo public or private, and control GitHub Pages, from the same view</li>
-            <li>Star or unstar any repository straight from the repo list</li>
-            <li>Clearer permission errors, plus a Settings view of what your token can do</li>
-          </ul>
-        </div>
-        <div class="changelog-entry">
-          <h4>v1.1.0: Polish &amp; Fixes <span class="badge badge-success">Stable</span></h4>
-          <ul>
-            <li>Dropped the install/manifest flow that was crashing on home screens</li>
-            <li>Straightened out Copilot's layout and sizing on mobile</li>
-            <li>Swapped browser-default checkboxes, radios, dropdowns and sliders for a themed look</li>
-            <li>Fixed a rendering bug that shrank checkboxes to nearly invisible</li>
-          </ul>
-        </div>
-        <div class="changelog-entry">
-          <h4>v1.0.0: Stable Release <span class="badge badge-success">Stable</span></h4>
-          <ul>
-            <li>GitPilot moves from beta to a stable release</li>
-            <li>New Copilot page with an AI chat assistant for GitHub help</li>
-            <li>App icon and favicon now follow your chosen theme</li>
-            <li>General stability and polish fixes across the app</li>
-          </ul>
-        </div>
-        <div class="changelog-entry">
-          <h4>v0.9.0: One-Time Setup Flow <span class="badge badge-warning">Beta</span></h4>
-          <ul>
-            <li>New one-time setup flow for connecting your token</li>
-            <li>Token stays saved in this browser only, never sent elsewhere</li>
-            <li>"Skip for now" option to dismiss setup without saving anything</li>
-            <li>Token is validated up front, with a clear error if it fails</li>
-          </ul>
-        </div>
-        <div class="changelog-entry">
-          <h4>v0.8.0: Faster Token Setup <span class="badge badge-warning">Beta</span></h4>
-          <ul>
-            <li>Quick link to GitHub's token creation page from the dashboard</li>
-            <li>Create Repository now lives in one consistent place</li>
-            <li>Added scope hints to make first-time setup clearer</li>
-            <li>Clearer errors when a token is invalid or has expired</li>
-          </ul>
-        </div>
-        <div class="changelog-entry">
-          <h4>v0.7.0: UI Consistency Pass <span class="badge badge-warning">Beta</span></h4>
-          <ul>
-            <li>Cleaned up stray punctuation for a plainer, clearer tone</li>
-            <li>Version number now matches across every page</li>
-            <li>Dashboard stat cards now line up at equal size and height</li>
-            <li>Checked that every color follows the active theme</li>
-          </ul>
-        </div>
-        <div class="changelog-entry">
-          <h4>v0.6.0: Fine-Grained Token Support <span class="badge badge-warning">Beta</span></h4>
-          <ul>
-            <li>Browse, open, create, close and merge pull requests and issues</li>
-            <li>View and trigger Actions workflows, manage repo variables</li>
-            <li>Create and manage encrypted secrets, turn on GitHub Pages</li>
-            <li>Review and resolve Dependabot and secret-scanning alerts</li>
-          </ul>
-        </div>
-        <div class="changelog-entry">
-          <h4>v0.5.0: Initial Beta Release <span class="badge badge-warning">Beta</span></h4>
-          <ul>
-            <li>Connect with a Personal Access Token, validated live</li>
-            <li>Browse, search, sort and filter your repositories</li>
-            <li>Upload files or an entire ZIP straight into a repo</li>
-            <li>Local activity log, with no credentials ever stored</li>
-          </ul>
+      </div>
+      <div class="card changelog-rule-card">
+        <h2 class="section-title mt-0"><i class="fa-solid fa-pen-ruler"></i> How to write a changelog entry</h2>
+        <div class="changelog-rule-grid">
+          <div class="changelog-rule-item"><span class="r-name">Version</span><span class="r-point">Bump the number to match the size of the change</span></div>
+          <div class="changelog-rule-item"><span class="r-name">Title</span><span class="r-point">Sum up the release in one or two words</span></div>
+          <div class="changelog-rule-item"><span class="r-name">Status</span><span class="r-point">Tag it Stable or Beta next to the title</span></div>
+          <div class="changelog-rule-item"><span class="r-name">Points</span><span class="r-point">Write one plain sentence per change, five to eight words</span></div>
+          <div class="changelog-rule-item"><span class="r-name">Order</span><span class="r-point">Place the newest version at the very top</span></div>
+          <div class="changelog-rule-item"><span class="r-name">Tone</span><span class="r-point">Say what changed, skip filler words entirely</span></div>
         </div>
       </div>
     </section>
@@ -1770,7 +1805,7 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
       </div>
       <div class="card">
         <img src="" alt="GitPilot logo" class="gitpilot-logo-img about-logo">
-        <h2 style="margin:0 0 6px 0;">GitPilot <span class="beta-badge" style="background:var(--green,#22c55e);color:#fff;">v1.8.0</span></h2>
+        <h2 style="margin:0 0 6px 0;">GitPilot <span class="beta-badge" style="background:var(--green,#22c55e);color:#fff;">v1.9.0</span></h2>
         <p class="muted">GitPilot is an <strong>independent, open-source, community-driven companion</strong> for working with GitHub repositories. It is not an official GitHub product and is not affiliated with or endorsed by GitHub, Inc. or Microsoft Corporation.</p>
         <p class="muted">GitPilot talks directly to the official GitHub REST API from your browser. Your token stays with you, and no backend ever sees it.</p>
         <div class="link-row">
@@ -1802,6 +1837,7 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
       <h3 id="manageRepoTitle"><i class="fa-solid fa-folder-tree" style="color:var(--violet);"></i> <span id="manageRepoName">Manage repository</span></h3>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
         <select id="manageBranchSelect" style="font-size:.8rem;padding:6px 8px;"></select>
+        <button class="btn btn-sm btn-ghost" id="manageRepoReloadBtn" title="Refresh this view"><i class="fa-solid fa-rotate"></i> Reload</button>
         <button class="btn btn-sm btn-ghost" id="manageRepoCloseBtn"><i class="fa-solid fa-xmark"></i> Close</button>
       </div>
     </div>
@@ -1866,7 +1902,7 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
           <i class="fa-regular fa-file-lines"></i>
           <span>Select a file on the left to view and edit it.</span>
         </div>
-        <div id="manageEditorWrap" style="display:none;flex:1;flex-direction:column;min-height:0;">
+        <div id="manageEditorWrap" style="display:none;flex:1;flex-direction:column;min-height:0;min-width:0;overflow:hidden;">
           <div class="manage-editor-toolbar">
             <div class="manage-editor-path"><strong id="manageEditorFileName">-</strong> <span id="manageEditorFilePath" style="opacity:.7;"></span></div>
             <button class="btn btn-sm btn-ghost" id="manageRenameBtn"><i class="fa-solid fa-pen"></i> Rename</button>
@@ -2765,6 +2801,53 @@ async function openManageRepoModal(fullName){
   await loadManageTree();
   await refreshManagePagesPanel();
 }
+function getActiveManageTab(){
+  const btn = $(".subtab-btn.active", $("#manageRepoBackdrop"));
+  return btn ? btn.dataset.manageTab : "overview";
+}
+async function reloadManageRepoModal(){
+  if(!state.manageRepo) return;
+  if(state.manageDirty){
+    openConfirmModal({
+      heading: "Unsaved changes",
+      body: "Discard unsaved changes to the current file and reload?",
+      onConfirm: () => { state.manageDirty = false; doReloadManageRepoModal(); }
+    });
+    return;
+  }
+  await doReloadManageRepoModal();
+}
+async function doReloadManageRepoModal(){
+  const fullName = state.manageRepo.full_name;
+  const tab = getActiveManageTab();
+  const reloadBtn = $("#manageRepoReloadBtn");
+  reloadBtn.disabled = true;
+  const origHtml = reloadBtn.innerHTML;
+  reloadBtn.innerHTML = '<span class="spinner"></span> Reloading…';
+  try{
+    const fresh = await ghFetch("/repos/" + fullName);
+    const idx = state.repos.findIndex(r => r.full_name === fullName);
+    if(idx !== -1) state.repos[idx] = fresh; else state.repos.push(fresh);
+    state.manageRepo = fresh;
+    state.manageCurrentFile = null;
+    $("#manageEditorEmpty").innerHTML = '<i class="fa-regular fa-file-lines"></i><span>Select a file on the left to view and edit it.</span>';
+    $("#manageEditorEmpty").style.display = "flex";
+    $("#manageEditorWrap").style.display = "none";
+    renderManageVisibility();
+    await populateManageBranches();
+    await loadManageTree();
+    await refreshManagePagesPanel();
+    if(tab === "overview") await loadManageOverview();
+    if(tab === "settings") await loadManageSettings();
+    if(tab === "collaborators") await loadManageCollaborators();
+    toast("success", "Reloaded " + fullName);
+  }catch(err){
+    toast("error", "Reload failed: " + err.message);
+  }finally{
+    reloadBtn.disabled = false;
+    reloadBtn.innerHTML = origHtml;
+  }
+}
 function switchManageTab(tab){
   $all(".subtab-btn", $("#manageRepoBackdrop")).forEach(btn => btn.classList.toggle("active", btn.dataset.manageTab === tab));
   $all(".subtab-panel", $("#manageRepoBackdrop")).forEach(p => p.classList.remove("active"));
@@ -2958,7 +3041,18 @@ async function refreshManagePagesPanel(){
   repo._pagesUrl = info.enabled ? info.data.html_url : null;
 }
 function closeManageRepoModal(){
-  if(state.manageDirty && !confirm("You have unsaved changes to this file. Close without saving?")) return;
+  if(state.manageDirty){
+    openConfirmModal({
+      heading: "Unsaved changes",
+      body: "You have unsaved changes to this file. Close without saving?",
+      onConfirm: () => {
+        state.manageDirty = false;
+        $("#manageRepoBackdrop").classList.remove("show");
+        state.manageRepo = null;
+      }
+    });
+    return;
+  }
   $("#manageRepoBackdrop").classList.remove("show");
   state.manageRepo = null;
 }
@@ -3077,7 +3171,14 @@ function markTreeActive(path){
   $all(".tree-node", $("#manageTree")).forEach(el => el.classList.toggle("active", el.dataset.filePath === path));
 }
 async function openManageFile(path){
-  if(state.manageDirty && !confirm("Discard unsaved changes to the current file?")) return;
+  if(state.manageDirty){
+    openConfirmModal({
+      heading: "Unsaved changes",
+      body: "Discard unsaved changes to the current file?",
+      onConfirm: () => { state.manageDirty = false; openManageFile(path); }
+    });
+    return;
+  }
   markTreeActive(path);
   $("#manageEditorEmpty").innerHTML = '<span class="spinner"></span><span>Loading ' + escapeHtml(path) + '…</span>';
   $("#manageEditorEmpty").style.display = "flex";
@@ -5745,7 +5846,12 @@ function init(){
     if(cb) await cb();
   });
   $("#confirmModalBackdrop").addEventListener("click", (e) => { if(e.target.id === "confirmModalBackdrop") closeConfirmModal(); });
-  document.addEventListener("keydown", (e) => { if(e.key === "Escape"){ closeConfirmModal(); closePromptModal(); closeCommitDetailModal(); } });
+  document.addEventListener("keydown", (e) => {
+    if(e.key === "Escape"){
+      closeConfirmModal(); closePromptModal(); closeCommitDetailModal();
+      if($("#manageRepoBackdrop").classList.contains("show")) closeManageRepoModal();
+    }
+  });
 
   // Prompt modal
   $("#promptCancelBtn").addEventListener("click", closePromptModal);
@@ -5765,6 +5871,7 @@ function init(){
 
   // Manage Repo modal
   $("#manageRepoCloseBtn").addEventListener("click", closeManageRepoModal);
+  $("#manageRepoReloadBtn").addEventListener("click", reloadManageRepoModal);
   $("#manageRepoBackdrop").addEventListener("click", (e) => { if(e.target.id === "manageRepoBackdrop") closeManageRepoModal(); });
   $all("[data-manage-tab]").forEach(btn => btn.addEventListener("click", () => switchManageTab(btn.dataset.manageTab)));
   $("#manageSettingsSaveBtn").addEventListener("click", saveManageSettings);
