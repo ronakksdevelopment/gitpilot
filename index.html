@@ -4974,7 +4974,27 @@ async function enableOrUpdatePages(){
   if(!fullName){ toast("error","Select a repository first."); return; }
   await enableOrUpdatePagesFor(fullName, branch, path, statusEl, loadPagesStatus);
 }
+async function disablePagesFor(fullName, statusEl, afterRefresh){
+  statusEl.innerHTML = '<span class="spinner"></span> Disabling…';
+  try{
+    await ghFetch("/repos/" + fullName + "/pages", { method:"DELETE" });
+    statusEl.textContent = "GitHub Pages disabled.";
+    toast("success", "GitHub Pages disabled for " + fullName);
+    logActivity("success", "Disabled GitHub Pages for " + fullName);
+    const repo = state.repos.find(r => r.full_name === fullName);
+    if(repo){ repo.has_pages = false; repo._pagesUrl = null; }
+    if(afterRefresh) afterRefresh();
+  }catch(err){
+    statusEl.textContent = "";
+    toast("error", err.message);
+    if(afterRefresh) afterRefresh();
+  }
+}
 async function enableOrUpdatePagesFor(fullName, branch, path, statusEl, afterRefresh){
+  if(branch === "none"){
+    await disablePagesFor(fullName, statusEl, afterRefresh);
+    return;
+  }
   statusEl.innerHTML = '<span class="spinner"></span> Saving…';
   const existing = await fetchPagesInfo(fullName);
   try{
