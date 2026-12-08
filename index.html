@@ -986,26 +986,6 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
         <p class="hint" id="createRepoStatus"></p>
       </div>
 
-      <div class="card">
-        <div class="toolbar">
-          <div class="search-wrap">
-            <i class="fa-solid fa-magnifying-glass"></i>
-            <input type="search" id="repoSearch" placeholder="Search repositories...">
-          </div>
-          <select id="repoSort">
-            <option value="updated">Recently updated</option>
-            <option value="name">Name (A–Z)</option>
-            <option value="stars">Most stars</option>
-          </select>
-          <select id="repoFilter">
-            <option value="all">All repositories</option>
-            <option value="public">Public only</option>
-            <option value="private">Private only</option>
-          </select>
-        </div>
-        <div id="repoList"><div class="empty-state"><i class="fa-brands fa-github"></i><span>Connect to GitHub on the Dashboard to load your repositories.</span></div></div>
-      </div>
-
       <!-- ============ UPLOAD FILES (moved into Repositories) ============ -->
       <div class="card">
         <h2 class="section-title mt-0"><i class="fa-solid fa-upload"></i> Upload Files</h2>
@@ -1037,6 +1017,26 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
         <button class="btn btn-primary btn-block" id="uploadBtn" disabled><i class="fa-solid fa-paper-plane"></i> Publish to GitHub</button>
         <div class="progress-bar" id="uploadProgressBar" style="display:none;"><div class="progress-fill" id="uploadProgressFill"></div></div>
         <p class="hint" id="uploadStatus"></p>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <div class="search-wrap">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="search" id="repoSearch" placeholder="Search repositories...">
+          </div>
+          <select id="repoSort">
+            <option value="updated">Recently updated</option>
+            <option value="name">Name (A–Z)</option>
+            <option value="stars">Most stars</option>
+          </select>
+          <select id="repoFilter">
+            <option value="all">All repositories</option>
+            <option value="public">Public only</option>
+            <option value="private">Private only</option>
+          </select>
+        </div>
+        <div id="repoList"><div class="empty-state"><i class="fa-brands fa-github"></i><span>Connect to GitHub on the Dashboard to load your repositories.</span></div></div>
       </div>
     </section>
 
