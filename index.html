@@ -829,7 +829,6 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
     <div class="nav" role="tablist" aria-orientation="vertical">
       <button class="nav-item active" data-page="dashboard" role="tab" aria-selected="true"><i class="fa-solid fa-gauge-high"></i> Dashboard</button>
       <button class="nav-item" data-page="repositories" role="tab" aria-selected="false"><i class="fa-solid fa-code-branch"></i> Repositories</button>
-      <button class="nav-item" data-page="upload" role="tab" aria-selected="false"><i class="fa-solid fa-upload"></i> Upload Files</button>
       <button class="nav-item" data-page="prissues" role="tab" aria-selected="false"><i class="fa-solid fa-code-pull-request"></i> PRs &amp; Issues</button>
       <button class="nav-item" data-page="commits" role="tab" aria-selected="false"><i class="fa-solid fa-code-commit"></i> Commits</button>
       <button class="nav-item" data-page="branches" role="tab" aria-selected="false"><i class="fa-solid fa-code-branch"></i> Branches</button>
@@ -943,7 +942,7 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
       <h2 class="section-title"><i class="fa-solid fa-bolt"></i> Quick Actions</h2>
       <div class="grid grid-3">
         <button class="btn btn-block" data-goto="repositories" data-open-create="1"><i class="fa-solid fa-plus"></i> Create Repository</button>
-        <button class="btn btn-block" data-goto="upload"><i class="fa-solid fa-upload"></i> Upload Files</button>
+        <button class="btn btn-block" data-goto="repositories"><i class="fa-solid fa-upload"></i> Upload Files</button>
         <button class="btn btn-block" data-goto="repositories"><i class="fa-solid fa-code-branch"></i> Browse Repositories</button>
       </div>
     </section>
@@ -1006,17 +1005,11 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
         </div>
         <div id="repoList"><div class="empty-state"><i class="fa-brands fa-github"></i><span>Connect to GitHub on the Dashboard to load your repositories.</span></div></div>
       </div>
-    </section>
 
-    <!-- ============ UPLOAD FILES ============ -->
-    <section class="page" id="page-upload">
-      <div class="page-header">
-        <div>
-          <h1><i class="fa-solid fa-upload" style="color:var(--violet)"></i> Upload Files</h1>
-          <p class="sub">Push files, folders or ZIP archives straight to a repository.</p>
-        </div>
-      </div>
+      <!-- ============ UPLOAD FILES (moved into Repositories) ============ -->
       <div class="card">
+        <h2 class="section-title mt-0"><i class="fa-solid fa-upload"></i> Upload Files</h2>
+        <p class="sub" style="margin-top:-6px;">Push files, folders or ZIP archives straight to a repository.</p>
         <div class="grid grid-2">
           <div class="field">
             <label for="uploadRepoSelect">Repository</label>
@@ -1647,6 +1640,7 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
               <li>Pressing Esc with unsaved changes now asks before closing</li>
               <li>Added a Reload button to refresh the open repo view</li>
               <li>Removed the last native popups in favor of GitPilot's own</li>
+              <li>Moved Upload Files into Repositories page</li>
             </ul>
           </div>
           <div class="changelog-entry">
