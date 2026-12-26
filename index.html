@@ -411,6 +411,12 @@ input[type="range"]::-moz-range-track{
   box-sizing:border-box!important;
 }
 .modal-backdrop.show{display:flex!important;}
+/* Keep the scrollbar space so locking the page does not shift it */
+html{scrollbar-gutter:stable;}
+/* Lock the page behind any open popup */
+html:has(.modal-backdrop.show),html:has(.modal-backdrop.show) body{overflow:hidden!important;}
+.modal-backdrop,.modal-backdrop *{overscroll-behavior:contain;}
+label.btn{margin:0;color:var(--text);vertical-align:middle;}
 .modal{
   background:var(--card);border-radius:var(--radius);padding:22px;max-width:420px;width:100%;
   box-shadow:var(--shadow-md);border:1px solid var(--border);position:relative;z-index:1;
@@ -426,7 +432,11 @@ input[type="range"]::-moz-range-track{
 .manage-modal{display:flex;flex-direction:column;max-height:calc(100vh - 40px);height:calc(100vh - 40px);overflow:hidden;margin:auto;}
 .manage-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
 .manage-head h3{margin:0;}
-.manage-files-top{flex-shrink:0;max-height:30vh;overflow-y:auto;}
+.manage-files-top{flex-shrink:0;}
+.manage-files-top .visibility-switch-row>div{flex-wrap:wrap;}
+.manage-files-top .visibility-switch-row select{width:auto;min-width:104px;}
+.manage-files-top .manage-status:empty{display:none;}
+.manage-editor-toolbar .manage-editor-path{flex-basis:100%;}
 .manage-body{display:flex;gap:16px;flex:1 1 0;min-height:0;overflow:hidden;margin-top:12px;}
 .manage-tree-col{width:280px;flex-shrink:0;display:flex;flex-direction:column;border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;}
 .manage-tree-toolbar{display:flex;gap:6px;padding:8px;border-bottom:1px solid var(--border);background:var(--bg-soft,rgba(0,0,0,.015));}
@@ -441,7 +451,7 @@ input[type="range"]::-moz-range-track{
 .tree-children{padding-left:16px;}
 .tree-node-row{display:flex;align-items:center;gap:4px;}
 .tree-node-actions{display:none;gap:4px;margin-left:auto;}
-.tree-node-row:hover .tree-node-actions{display:flex;}
+.tree-node-row:hover .tree-node-actions,.tree-node.active+.tree-node-actions{display:flex;}
 .tree-node-actions button{background:none;border:none;color:inherit;opacity:.75;cursor:pointer;font-size:.78rem;padding:2px 4px;}
 .tree-node-actions button:hover{opacity:1;}
 .manage-editor-col{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;}
@@ -509,6 +519,9 @@ input[type="range"]::-moz-range-track{
 .collab-row img{width:32px;height:32px;border-radius:50%;}
 .collab-row .collab-main{flex:1;min-width:0;}
 .collab-row .collab-login{font-weight:600;font-size:.88rem;}
+.user-suggest{max-height:147px;overflow-y:auto;overscroll-behavior:contain;}
+.user-suggest .collab-row{box-sizing:border-box;height:49px;}
+.user-suggest .collab-row{cursor:pointer;padding:8px;}
 .collab-row select{font-size:.78rem;padding:5px 8px;}
 
 /* ---------- Markdown preview ---------- */
@@ -546,7 +559,8 @@ input[type="range"]::-moz-range-track{
 .org-switcher{padding:0 16px 10px 16px;}
 .org-switcher select{width:100%;font-size:.8rem;padding:7px 10px;}
 @media (max-width: 760px){
-  .manage-body{flex-direction:column;overflow-y:auto;}
+  .manage-body{flex-direction:column;overflow-y:auto;flex:none;min-height:420px;}
+  .subtab-panel#manageTabFiles.active{overflow-y:auto;}
   .manage-tree-col{width:100%;max-height:220px;}
   .modal-backdrop.wide .modal{max-width:96vw;}
   .manage-modal{max-height:calc(100vh - 40px);height:calc(100vh - 40px);}
@@ -787,10 +801,23 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
 }
 .token-type-btn i{font-size:1rem;}
 .token-type-btn.active{border-color:var(--violet);background:var(--lavender-soft);color:var(--violet-deep);font-weight:700;}
+.connected-token-switch .token-type-btn:disabled{opacity:.45;cursor:not-allowed;}
 .token-type-panel{display:none;}
 .token-type-panel.active{display:block;}
 .token-type-panel .hint{margin-top:6px;}
 .connected-token-switch{display:flex;gap:10px;margin:14px 0;}
+button,.btn,[role="button"],[role="tab"],a{touch-action:manipulation;}
+button,.btn,[role="button"],[role="tab"]{-webkit-user-select:none;user-select:none;}
+.pin-pad button:disabled{opacity:.4;}
+.pin-modal{max-width:320px;text-align:center;}
+.pin-modal h3{justify-content:center;}
+.pin-modal h3 i{color:var(--violet);}
+.pin-input{width:100%;text-align:center;font-size:1.5rem;letter-spacing:.35em;padding:10px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:transparent;color:inherit;}
+.pin-error{min-height:1.2em;margin:6px 0;color:var(--danger);font-size:.82rem;}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.pin-pad button{padding:14px 0;font-size:1.1rem;justify-content:center;}
+.conn-status{display:block;margin-top:4px;font-size:.74rem;font-weight:500;color:var(--text-muted);}
+.token-type-btn.active .conn-status{color:var(--success);font-weight:700;}
 @media(max-width:560px){
   .token-type-toggle,.connected-token-switch{flex-direction:column;}
 }
@@ -818,7 +845,7 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
       <img src="" alt="GitPilot logo" class="gitpilot-logo-img">
       <div class="brand-text">
         <strong>GitPilot</strong>
-        <span class="beta-badge" style="background:var(--green,#22c55e);color:#fff;">v1.9.0</span>
+        <span class="beta-badge" style="background:var(--green,#22c55e);color:#fff;">v2.4.0</span>
       </div>
     </div>
     <div class="org-switcher" id="orgSwitcherWrap" style="display:none;">
@@ -886,8 +913,8 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
           </div>
           <p class="hint" id="connectedTokenKindNote" style="margin-bottom:0;"></p>
           <div class="connected-token-switch">
-            <button type="button" class="token-type-btn" id="switchToFineBtn"><i class="fa-solid fa-sliders"></i><div>Switch to fine-grained token</div></button>
-            <button type="button" class="token-type-btn" id="switchToClassicBtn"><i class="fa-solid fa-key"></i><div>Switch to classic token</div></button>
+            <button type="button" class="token-type-btn" id="switchToFineBtn"><i class="fa-solid fa-sliders"></i><div>Fine-grained</div><span class="conn-status" id="fineConnStatus"></span></button>
+            <button type="button" class="token-type-btn" id="switchToClassicBtn"><i class="fa-solid fa-key"></i><div>Classic</div><span class="conn-status" id="classicConnStatus"></span></button>
           </div>
         </div>
         <div id="disconnectedView">
@@ -1427,7 +1454,7 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
       <div class="page-header">
         <div>
           <h1><i class="fa-solid fa-key" style="color:var(--violet)"></i> Secrets &amp; Pages</h1>
-          <p class="sub">Manage Actions secrets and GitHub Pages for a repository.</p>
+          <p class="sub">Manage Actions secrets and Pages for a repository.</p>
         </div>
       </div>
       <div class="card">
@@ -1450,7 +1477,7 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
         <div id="secList"><div class="empty-state"><i class="fa-solid fa-lock"></i><span>Select a repository to view its secrets.</span></div></div>
       </div>
 
-      <h2 class="section-title"><i class="fa-brands fa-github"></i> GitHub Pages</h2>
+      <h2 class="section-title"><i class="fa-brands fa-github"></i> Pages</h2>
       <div class="card">
         <div id="pagesStatusBox" class="hint mt-0">Select a repository to view its Pages configuration.</div>
         <div class="grid grid-2" style="margin-top:10px;">
@@ -1634,38 +1661,47 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
       <div class="card">
         <div class="changelog-timeline">
           <div class="changelog-entry">
-            <div class="changelog-head"><span class="changelog-version">v1.9.0</span><h4>Repo Fixes</h4><span class="badge badge-success">Stable</span></div>
+            <div class="changelog-head"><span class="changelog-version">v2.4.0</span><h4>Token Security</h4><span class="badge badge-success">Stable</span></div>
             <ul>
-              <li>Fixed the Files editor breaking its box on large pastes</li>
-              <li>Pressing Esc with unsaved changes now asks before closing</li>
-              <li>Added a Reload button to refresh the open repo view</li>
-              <li>Removed the last native popups in favor of GitPilot's own</li>
+              <li>New Owner button with two token types</li>
+              <li>New PIN keypad protects the Owner token</li>
+              <li>New copy, download and preview for files</li>
+              <li>New branch creation inside repository Settings</li>
+              <li>New username suggestions when adding collaborators</li>
+            </ul>
+          </div>
+          <div class="changelog-entry">
+            <div class="changelog-head"><span class="changelog-version">v2.3.0</span><h4>Repo Fixes</h4><span class="badge badge-success">Stable</span></div>
+            <ul>
+              <li>Large pastes no longer break Files editor</li>
+              <li>Esc now confirms before discarding unsaved changes</li>
+              <li>Reload button refreshes the open repo view</li>
+              <li>GitPilot popups replace the last native ones</li>
               <li>Moved Upload Files into Repositories page</li>
             </ul>
           </div>
           <div class="changelog-entry">
-            <div class="changelog-head"><span class="changelog-version">v1.8.0</span><h4>Copilot Context</h4><span class="badge badge-success">Stable</span></div>
+            <div class="changelog-head"><span class="changelog-version">v2.2.0</span><h4>Copilot Context</h4><span class="badge badge-success">Stable</span></div>
             <ul>
-              <li>Added a commit activity heatmap to the Insights page</li>
-              <li>Copilot can now attach a repo file as context</li>
+              <li>Insights page adds a commit activity heatmap</li>
+              <li>Copilot can attach repo files as context</li>
               <li>Upload Files can create a new repository inline</li>
               <li>Upload chips now support rename and quick edit</li>
               <li>Confirmed logo and favicon load correctly at runtime</li>
             </ul>
           </div>
           <div class="changelog-entry">
-            <div class="changelog-head"><span class="changelog-version">v1.7.0</span><h4>Webhooks &amp; Insights</h4><span class="badge badge-success">Stable</span></div>
+            <div class="changelog-head"><span class="changelog-version">v2.1.0</span><h4>Webhooks</h4><span class="badge badge-success">Stable</span></div>
             <ul>
-              <li>New Webhooks page to create, test and delete hooks</li>
+              <li>New Webhooks page creates, tests, deletes hooks</li>
               <li>New Deployments page tracking status per environment</li>
-              <li>Commit statuses and check runs now show in reviews</li>
+              <li>Reviews now show commit statuses and checks</li>
               <li>New Insights page with traffic, clones and contributors</li>
               <li>Manage repository now opens on the Overview tab</li>
-              <li>Fixed the Files tab breaking out of its box</li>
             </ul>
           </div>
           <div class="changelog-entry">
-            <div class="changelog-head"><span class="changelog-version">v1.6.0</span><h4>Reviews</h4><span class="badge badge-success">Stable</span></div>
+            <div class="changelog-head"><span class="changelog-version">v2.0.0</span><h4>Reviews</h4><span class="badge badge-success">Stable</span></div>
             <ul>
               <li>Inline pull request reviews with line-level comments</li>
               <li>Edit repo name, description, default branch and topics</li>
@@ -1677,17 +1713,17 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
           <div class="changelog-entry">
             <div class="changelog-head"><span class="changelog-version">v1.5.0</span><h4>History</h4><span class="badge badge-success">Stable</span></div>
             <ul>
-              <li>New Commits page with history and a diff viewer</li>
+              <li>New Commits page with history, diff viewer</li>
               <li>New Branches page to create, delete and compare</li>
               <li>New Releases page to manage releases and tags</li>
-              <li>New Gists page to browse, create and edit gists</li>
+              <li>New Gists page browses, creates, edits gists</li>
               <li>New Notifications inbox with read and unread status</li>
             </ul>
           </div>
           <div class="changelog-entry">
             <div class="changelog-head"><span class="changelog-version">v1.4.0</span><h4>Save Fixes</h4><span class="badge badge-success">Stable</span></div>
             <ul>
-              <li>New files now check for a path clash first</li>
+              <li>New files now check for path clashes</li>
               <li>Fixed a save silently overwriting someone else's changes</li>
               <li>Clearer error messages on save, rename and delete</li>
               <li>General stability pass across the Manage repository view</li>
@@ -1706,16 +1742,16 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
           <div class="changelog-entry">
             <div class="changelog-head"><span class="changelog-version">v1.2.0</span><h4>Repo Manager</h4><span class="badge badge-success">Stable</span></div>
             <ul>
-              <li>New Manage view to browse and edit repo files</li>
-              <li>Toggle a repo public or private, and Pages too</li>
-              <li>Star or unstar any repository from the repo list</li>
-              <li>Clearer permission errors and a token scopes view</li>
+              <li>New Manage view to browse, edit files</li>
+              <li>New visibility and Pages toggles per repo</li>
+              <li>New star button on the repo list</li>
+              <li>New token scopes view, clearer permission errors</li>
             </ul>
           </div>
           <div class="changelog-entry">
             <div class="changelog-head"><span class="changelog-version">v1.1.0</span><h4>Polish</h4><span class="badge badge-success">Stable</span></div>
             <ul>
-              <li>Removed an install flow that crashed on home screens</li>
+              <li>Removed install flow that crashed home screens</li>
               <li>Fixed Copilot's layout and sizing on mobile screens</li>
               <li>Swapped browser-default form controls for a themed look</li>
               <li>Fixed a bug that shrank checkboxes nearly invisible</li>
@@ -1731,7 +1767,7 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
             </ul>
           </div>
           <div class="changelog-entry">
-            <div class="changelog-head"><span class="changelog-version">v0.9.0</span><h4>Setup Flow</h4><span class="badge badge-warning">Beta</span></div>
+            <div class="changelog-head"><span class="changelog-version">v0.5.0</span><h4>Setup Flow</h4><span class="badge badge-warning">Beta</span></div>
             <ul>
               <li>New one-time setup flow for connecting a token</li>
               <li>Token stays saved in this browser, never elsewhere</li>
@@ -1740,16 +1776,16 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
             </ul>
           </div>
           <div class="changelog-entry">
-            <div class="changelog-head"><span class="changelog-version">v0.8.0</span><h4>Token Setup</h4><span class="badge badge-warning">Beta</span></div>
+            <div class="changelog-head"><span class="changelog-version">v0.4.0</span><h4>Token Setup</h4><span class="badge badge-warning">Beta</span></div>
             <ul>
               <li>Quick link to GitHub's token creation page</li>
               <li>Create Repository now lives in one consistent place</li>
               <li>Added scope hints to make setup clearer</li>
-              <li>Clearer errors when a token is invalid or expired</li>
+              <li>Clearer errors for invalid or expired tokens</li>
             </ul>
           </div>
           <div class="changelog-entry">
-            <div class="changelog-head"><span class="changelog-version">v0.7.0</span><h4>UI Pass</h4><span class="badge badge-warning">Beta</span></div>
+            <div class="changelog-head"><span class="changelog-version">v0.3.0</span><h4>UI Pass</h4><span class="badge badge-warning">Beta</span></div>
             <ul>
               <li>Cleaned up stray punctuation for a plainer tone</li>
               <li>Version number now matches across every page</li>
@@ -1758,20 +1794,20 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
             </ul>
           </div>
           <div class="changelog-entry">
-            <div class="changelog-head"><span class="changelog-version">v0.6.0</span><h4>Fine-Grained Tokens</h4><span class="badge badge-warning">Beta</span></div>
+            <div class="changelog-head"><span class="changelog-version">v0.2.0</span><h4>Fine-Grained Tokens</h4><span class="badge badge-warning">Beta</span></div>
             <ul>
-              <li>Browse, create, close and merge pull requests and issues</li>
+              <li>Manage pull requests and issues, including merging</li>
               <li>View and trigger Actions workflows, manage repo variables</li>
-              <li>Create encrypted secrets and turn on GitHub Pages</li>
+              <li>Create encrypted secrets and turn on Pages</li>
               <li>Review and resolve Dependabot and secret-scanning alerts</li>
             </ul>
           </div>
           <div class="changelog-entry">
-            <div class="changelog-head"><span class="changelog-version">v0.5.0</span><h4>Initial Beta</h4><span class="badge badge-warning">Beta</span></div>
+            <div class="changelog-head"><span class="changelog-version">v0.1.0</span><h4>Initial Beta</h4><span class="badge badge-warning">Beta</span></div>
             <ul>
               <li>Connect with a Personal Access Token, validated live</li>
               <li>Browse, search, sort and filter your repositories</li>
-              <li>Upload files or an entire ZIP into a repo</li>
+              <li>Upload files or whole ZIPs into repos</li>
               <li>Local activity log, with no credentials ever stored</li>
             </ul>
           </div>
@@ -1780,12 +1816,12 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
       <div class="card changelog-rule-card">
         <h2 class="section-title mt-0"><i class="fa-solid fa-pen-ruler"></i> How to write a changelog entry</h2>
         <div class="changelog-rule-grid">
-          <div class="changelog-rule-item"><span class="r-name">Version</span><span class="r-point">Bump the number to match the size of the change</span></div>
-          <div class="changelog-rule-item"><span class="r-name">Title</span><span class="r-point">Sum up the release in one or two words</span></div>
-          <div class="changelog-rule-item"><span class="r-name">Status</span><span class="r-point">Tag it Stable or Beta next to the title</span></div>
-          <div class="changelog-rule-item"><span class="r-name">Points</span><span class="r-point">Write one plain sentence per change, five to eight words</span></div>
-          <div class="changelog-rule-item"><span class="r-name">Order</span><span class="r-point">Place the newest version at the very top</span></div>
-          <div class="changelog-rule-item"><span class="r-name">Tone</span><span class="r-point">Say what changed, skip filler words entirely</span></div>
+          <div class="changelog-rule-item"><span class="r-name">Version</span><span class="r-point">3–5 changes add 0.1.0, 1–2 add 0.0.1. After five 0.1.0 steps, start the next whole number</span></div>
+          <div class="changelog-rule-item"><span class="r-name">Title</span><span class="r-point">Name the whole release in one or two words</span></div>
+          <div class="changelog-rule-item"><span class="r-name">Status</span><span class="r-point">Use Stable for ready releases, Beta for testing</span></div>
+          <div class="changelog-rule-item"><span class="r-name">Points</span><span class="r-point">List 4–5 changes, or 1–2 for small fixes. Use 5–8 words each</span></div>
+          <div class="changelog-rule-item"><span class="r-name">Order</span><span class="r-point">Always put the newest version above older ones</span></div>
+          <div class="changelog-rule-item"><span class="r-name">Tone</span><span class="r-point">Use easy words and say exactly what changed</span></div>
         </div>
       </div>
     </section>
@@ -1799,7 +1835,7 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
       </div>
       <div class="card">
         <img src="" alt="GitPilot logo" class="gitpilot-logo-img about-logo">
-        <h2 style="margin:0 0 6px 0;">GitPilot <span class="beta-badge" style="background:var(--green,#22c55e);color:#fff;">v1.9.0</span></h2>
+        <h2 style="margin:0 0 6px 0;">GitPilot <span class="beta-badge" style="background:var(--green,#22c55e);color:#fff;">v2.4.0</span></h2>
         <p class="muted">GitPilot is an <strong>independent, open-source, community-driven companion</strong> for working with GitHub repositories. It is not an official GitHub product and is not affiliated with or endorsed by GitHub, Inc. or Microsoft Corporation.</p>
         <p class="muted">GitPilot talks directly to the official GitHub REST API from your browser. Your token stays with you, and no backend ever sees it.</p>
         <div class="link-row">
@@ -1869,8 +1905,8 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
       <div style="display:flex;align-items:center;gap:10px;">
         <i class="fa-brands fa-github" style="color:var(--violet);"></i>
         <div style="flex:1;">
-          <strong>GitHub Pages</strong>
-          <div class="hint" style="margin:0;" id="managePagesStatus">Checking…</div>
+          <div style="display:flex;align-items:center;gap:8px;min-width:max-content;flex:1;"><strong>GitHub Pages</strong>
+          <div class="hint" style="margin:0;" id="managePagesStatus">Checking…</div></div>
         </div>
         <select id="managePagesBranch" style="font-size:.78rem;padding:6px 8px;max-width:140px;"></select>
         <select id="managePagesPath" style="font-size:.78rem;padding:6px 8px;">
@@ -1899,11 +1935,13 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
         <div id="manageEditorWrap" style="display:none;flex:1;flex-direction:column;min-height:0;min-width:0;overflow:hidden;">
           <div class="manage-editor-toolbar">
             <div class="manage-editor-path"><strong id="manageEditorFileName">-</strong> <span id="manageEditorFilePath" style="opacity:.7;"></span></div>
-            <button class="btn btn-sm btn-ghost" id="manageRenameBtn"><i class="fa-solid fa-pen"></i> Rename</button>
             <label class="btn btn-sm btn-ghost" id="manageReplaceLabel" style="cursor:pointer;">
               <i class="fa-solid fa-file-arrow-up"></i> Replace file
               <input type="file" id="manageReplaceInput" style="display:none;">
             </label>
+            <button class="btn btn-sm btn-ghost" id="manageCopyBtn"><i class="fa-solid fa-copy"></i> Copy all</button>
+            <button class="btn btn-sm btn-ghost" id="manageDownloadBtn"><i class="fa-solid fa-download"></i> Download</button>
+            <button class="btn btn-sm btn-ghost" id="managePreviewBtn"><i class="fa-solid fa-eye"></i> Preview</button>
             <button class="btn btn-sm btn-danger" id="manageDeleteFileBtn"><i class="fa-solid fa-trash"></i> Delete</button>
             <button class="btn btn-sm btn-primary" id="manageSaveBtn"><i class="fa-solid fa-floppy-disk"></i> Save</button>
           </div>
@@ -1926,6 +1964,10 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
       <div class="field">
         <label for="manageSettingsDefaultBranch">Default branch</label>
         <select id="manageSettingsDefaultBranch"></select>
+        <div class="input-group" style="margin-top:8px;">
+          <input type="text" id="manageNewBranchInput" placeholder="New branch name (from selected)">
+          <button class="btn btn-sm btn-ghost" id="manageNewBranchBtn" type="button"><i class="fa-solid fa-code-branch"></i> Add branch</button>
+        </div>
       </div>
       <div class="field">
         <label for="manageTopicInput">Topics</label>
@@ -1944,7 +1986,7 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
       <hr class="divider">
       <h2 class="section-title" style="margin-top:0;"><i class="fa-solid fa-user-plus"></i> Add collaborator</h2>
       <div class="grid grid-2" style="align-items:end;">
-        <div class="field"><label for="collabUsernameInput">GitHub username</label><input type="text" id="collabUsernameInput" placeholder="octocat"></div>
+        <div class="field"><label for="collabUsernameInput">GitHub username</label><input type="text" id="collabUsernameInput" placeholder="octocat" autocomplete="off"><div id="collabSuggest" class="user-suggest"></div></div>
         <div class="field">
           <label for="collabPermSelect">Permission</label>
           <select id="collabPermSelect">
@@ -2062,6 +2104,36 @@ hr.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
   </div>
 </div>
 
+<div class="modal-backdrop" id="pinBackdrop">
+  <div class="modal pin-modal" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+    <h3 id="pinTitle"><i class="fa-solid fa-lock"></i> Enter PIN</h3>
+    <input type="password" id="pinInput" class="pin-input" inputmode="numeric" autocomplete="off" aria-label="PIN">
+    <div class="pin-error" id="pinError" role="alert"></div>
+    <div class="pin-pad" id="pinPad"><button type="button" class="btn btn-ghost" data-pin="1">1</button><button type="button" class="btn btn-ghost" data-pin="2">2</button><button type="button" class="btn btn-ghost" data-pin="3">3</button><button type="button" class="btn btn-ghost" data-pin="4">4</button><button type="button" class="btn btn-ghost" data-pin="5">5</button><button type="button" class="btn btn-ghost" data-pin="6">6</button><button type="button" class="btn btn-ghost" data-pin="7">7</button><button type="button" class="btn btn-ghost" data-pin="8">8</button><button type="button" class="btn btn-ghost" data-pin="9">9</button><button type="button" class="btn btn-ghost" data-pin="clear">Clear</button><button type="button" class="btn btn-ghost" data-pin="0">0</button><button type="button" class="btn btn-ghost" data-pin="back" aria-label="Delete">&#9003;</button></div>
+    <div class="modal-actions"><button type="button" class="btn btn-ghost btn-sm" id="pinCancelBtn">Cancel</button><button type="button" class="btn btn-primary btn-sm" id="pinUnlockBtn">Unlock</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="ownerTokenBackdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ownerTokenTitle">
+    <h3 id="ownerTokenTitle">Use Owner's Token</h3>
+    <p>Which token type?</p>
+    <div class="token-type-toggle">
+      <button type="button" class="token-type-btn" id="ownerFineBtn"><i class="fa-solid fa-sliders"></i><div>Fine-grained token</div></button>
+      <button type="button" class="token-type-btn" id="ownerClassicBtn"><i class="fa-solid fa-key"></i><div>Classic token</div></button>
+    </div>
+    <div class="modal-actions"><button type="button" class="btn btn-ghost btn-sm" id="ownerCancelBtn">Cancel</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop wide" id="filePreviewBackdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="filePreviewTitle">
+    <h3 id="filePreviewTitle">Preview</h3>
+    <div id="filePreviewBody"></div>
+    <div class="modal-actions"><button type="button" class="btn btn-ghost btn-sm" id="filePreviewCloseBtn">Close</button></div>
+  </div>
+</div>
+
 <div class="modal-backdrop" id="setupModalBackdrop">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="setupModalTitle">
     <h3 id="setupModalTitle"><i class="fa-brands fa-github" style="color:var(--violet);"></i> One-time setup</h3>
@@ -2115,6 +2187,15 @@ const CONTRIB_URL = "https://github.com/ronakksdevelopment/gitpilot/blob/main/CO
    Fill in each half below; they are joined with no gap when written into the token box. */
 const OWNER_TOKEN_PART1 = "github_pat_11BIECPNI0LkIvjd833V0e_HCHq5E0FH5U1475";
 const OWNER_TOKEN_PART2 = "tQoHwmIk1mfQDG472coJ8wzALsTFLOA4XKBBMHzm54dP";
+
+/* Owner's classic token, same two-part layout. Empty until filled in. */
+const OWNER_CLASSIC_PART1 = "";
+const OWNER_CLASSIC_PART2 = "";
+/* Screen lock for "Use Owner's Token". Not real security: it is readable in this file. */
+const OWNER_PIN = "02112001";
+
+/* Only one token can be connected at a time. These keys are from an older build and get cleared. */
+const OLD_TOKEN_KEYS = ["gitpilot_token_fine", "gitpilot_token_classic"];
 
 let state = {
   token: null,
@@ -2360,7 +2441,11 @@ async function ghFetch(path, options){
 }
 
 /* ===================== Connection ===================== */
-async function connectWithToken(token){
+let connecting = false;
+async function connectWithToken(token, opts){
+  if(connecting) return false;
+  connecting = true;
+  let ok = false;
   const btn = $("#connectBtn");
   const statusEl = $("#connectStatus");
   btn.disabled = true;
@@ -2378,14 +2463,12 @@ async function connectWithToken(token){
     const scopesHeader = res.headers.get("x-oauth-scopes");
     state.tokenScopes = (scopesHeader && scopesHeader.trim()) ? scopesHeader.split(",").map(s=>s.trim()).filter(Boolean) : [];
     state.tokenType = scopesHeader !== null ? "classic" : "fine-grained";
+    if(state.token !== token) resetAccountData();
     state.token = token;
     state.user = user;
-    if($("#persistTokenCheck").checked){
-      try{
-        localStorage.setItem(STORAGE_TOKEN_KEY, token);
-        localStorage.setItem(STORAGE_PERSIST_KEY, "1");
-      }catch(e){}
-    }
+    const remember = opts && "remember" in opts ? opts.remember : $("#persistTokenCheck").checked;
+    saveToken(token, remember);
+    ok = true;
     renderConnectedUI();
     toast("success", "Connected to GitHub as @" + user.login);
     logActivity("success", "Connected to GitHub as @" + user.login);
@@ -2399,22 +2482,42 @@ async function connectWithToken(token){
     btn.disabled = false;
     statusEl.innerHTML = "";
   }
+  connecting = false;
+  return ok;
 }
 
-function disconnect(){
-  state.token = null;
-  state.user = null;
+function forgetToken(){
+  try{
+    [STORAGE_TOKEN_KEY, STORAGE_PERSIST_KEY].concat(OLD_TOKEN_KEYS).forEach(k => localStorage.removeItem(k));
+  }catch(e){}
+}
+
+function saveToken(token, remember){
+  forgetToken();
+  if(!remember) return;
+  try{
+    localStorage.setItem(STORAGE_TOKEN_KEY, token);
+    localStorage.setItem(STORAGE_PERSIST_KEY, "1");
+  }catch(e){}
+}
+
+function resetAccountData(){
   state.repos = [];
   state.reposLoaded = false;
-  state.tokenScopes = [];
-  state.tokenType = null;
+  state.branchesCache = {};
+  state.manageRepo = null;
   state.orgs = [];
   state.activeContext = "";
   $("#orgSwitcherWrap").style.display = "none";
-  try{
-    localStorage.removeItem(STORAGE_TOKEN_KEY);
-    localStorage.removeItem(STORAGE_PERSIST_KEY);
-  }catch(e){}
+}
+
+function disconnect(){
+  forgetToken();
+  state.token = null;
+  state.user = null;
+  state.tokenScopes = [];
+  state.tokenType = null;
+  resetAccountData();
   renderDisconnectedUI();
   toast("info", "Disconnected from GitHub.");
   logActivity("info", "Disconnected from GitHub");
@@ -2440,8 +2543,13 @@ function renderConnectedUI(){
   $("#settingsConnSummary").textContent = "Connected as @" + state.user.login + " (" + (state.user.name || "no public name") + ")." + scopeNote;
   const isFineNow = state.tokenType === "fine-grained";
   $("#connectedTokenKindNote").innerHTML = "Connected with a <strong>" + (isFineNow ? "fine-grained" : "classic") + "</strong> personal access token.";
-  $("#switchToFineBtn").style.display = isFineNow ? "none" : "flex";
-  $("#switchToClassicBtn").style.display = isFineNow ? "flex" : "none";
+  [["fine-grained", "#switchToFineBtn", "#fineConnStatus"], ["classic", "#switchToClassicBtn", "#classicConnStatus"]].forEach(([kind, btn, label]) => {
+    const inUse = state.tokenType === kind;
+    $(btn).classList.toggle("active", inUse);
+    $(btn).disabled = !inUse;
+    $(btn).setAttribute("aria-pressed", String(inUse));
+    $(label).textContent = inUse ? "\u25CF Connected" : "Disconnect first";
+  });
 }
 function renderDisconnectedUI(){
   $("#connectedView").style.display = "none";
@@ -2701,7 +2809,7 @@ function toggleRepoVisibility(fullName){
   if(!repo) return;
   const makePrivate = !repo.private;
   const pagesWarning = (makePrivate && repo.has_pages) ?
-    ' Note: this repo has GitHub Pages enabled. On the free plan, Pages only serves public repos, so its live site will stop working until you either make it public again or upgrade to GitHub Pro/Team/Enterprise.' : '';
+    ' Note: this repo has Pages enabled. On the free plan, Pages only serves public repos, so its live site will stop working until you either make it public again or upgrade to GitHub Pro/Team/Enterprise.' : '';
   openConfirmModal({
     heading: makePrivate ? "Make repository private" : "Make repository public",
     body: 'This will change the visibility of "' + fullName + '" to ' + (makePrivate ? "private" : "public") + ' on GitHub.' + pagesWarning,
@@ -2890,6 +2998,23 @@ async function loadManageSettings(){
   }catch(e){ state.manageTopics = []; }
   renderManageTopics();
 }
+async function addManageBranch(){
+  const repo = state.manageRepo;
+  if(!repo) return;
+  const name = $("#manageNewBranchInput").value.trim();
+  const from = $("#manageSettingsDefaultBranch").value;
+  if(!name){ toast("error","Enter a branch name."); return; }
+  try{
+    const ref = await ghFetch("/repos/" + repo.full_name + "/git/ref/heads/" + from.split("/").map(encodeURIComponent).join("/"));
+    await ghFetch("/repos/" + repo.full_name + "/git/refs", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ ref: "refs/heads/" + name, sha: ref.object.sha }) });
+    delete state.branchesCache[repo.full_name];
+    $("#manageSettingsDefaultBranch").add(new Option(name, name));
+    $("#manageBranchSelect").add(new Option(name, name));
+    $("#manageNewBranchInput").value = "";
+    toast("success", "Branch " + name + " created. Select it and Save to make it default.");
+    logActivity("success", "Created branch " + name + " in " + repo.full_name);
+  }catch(err){ toast("error", err.message); }
+}
 function renderManageTopics(){
   const el = $("#manageTopicChips");
   if(!state.manageTopics.length){ el.innerHTML = '<span class="hint" style="margin:0;">No topics yet.</span>'; return; }
@@ -2954,16 +3079,49 @@ async function loadManageCollaborators(){
     el.innerHTML = '<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i><span>' + escapeHtml(err.message) + note + '</span></div>';
   }
 }
+let collabSearchTimer = null, collabSearchSeq = 0;
+function suggestCollaborators(){
+  clearTimeout(collabSearchTimer);
+  const q = $("#collabUsernameInput").value.trim(), box = $("#collabSuggest"), seq = ++collabSearchSeq;
+  if(q.length < 2){ box.replaceChildren(); return; }
+  collabSearchTimer = setTimeout(async () => {
+    try{
+      const res = await ghFetch("/search/users?per_page=6&q=" + encodeURIComponent(q + " in:login"));
+      if(seq !== collabSearchSeq) return;
+      box.innerHTML = res.items.length ? res.items.map(u =>
+        '<div class="collab-row"' + (isOwnLogin(u.login) ? ' aria-disabled="true" style="cursor:default;"' : ' role="button" tabindex="0" data-suggest="' + escapeHtml(u.login) + '"') + '>' +
+        '<img src="' + escapeHtml(u.avatar_url) + '" alt="">' +
+        '<div class="collab-main"><div class="collab-login">' + escapeHtml(u.login) + '</div></div>' +
+        (isOwnLogin(u.login) ? '<span class="badge badge-success">You</span>' : '') +
+        '<a href="' + escapeHtml(u.html_url) + '" target="_blank" rel="noopener">Profile</a></div>').join("") : '<p class="hint">No users found.</p>';
+    }catch(err){
+      if(seq === collabSearchSeq) box.innerHTML = '<p class="hint">' + escapeHtml(err.message) + '</p>';
+    }
+  }, 350);
+}
+function pickSuggestion(e){
+  const row = e.target.closest("[data-suggest]");
+  if(!row || e.target.closest("a")) return;
+  clearTimeout(collabSearchTimer); collabSearchSeq++;
+  $("#collabUsernameInput").value = row.dataset.suggest;
+  $("#collabSuggest").replaceChildren();
+}
+// GitHub logins are case-insensitive
+function isOwnLogin(login){
+  return !!state.user && (login || "").toLowerCase() === state.user.login.toLowerCase();
+}
 function collabRowHtml(c){
-  const perm = c.role_name || (c.permissions && Object.keys(c.permissions).find(k => c.permissions[k])) || "pull";
+  const perm = ({ read:"pull", write:"push" })[c.role_name] || c.role_name || "pull";
   return '<div class="collab-row" data-collab="' + escapeHtml(c.login) + '">' +
     '<img src="' + c.avatar_url + '" alt="">' +
-    '<div class="collab-main"><div class="collab-login">' + escapeHtml(c.login) + '</div></div>' +
+    '<div class="collab-main"><a class="collab-login" href="' + escapeHtml(c.html_url || ("https://github.com/" + c.login)) + '" target="_blank" rel="noopener">' + escapeHtml(c.login) + '</a></div>' +
+    (isOwnLogin(c.login) || (state.manageRepo && state.manageRepo.owner && state.manageRepo.owner.login === c.login)
+      ? '<span class="badge badge-success">' + [isOwnLogin(c.login) ? "You" : "", state.manageRepo && state.manageRepo.owner && state.manageRepo.owner.login === c.login ? "Owner" : ""].filter(Boolean).join(" · ") + '</span></div>' :
     '<select data-collab-perm="' + escapeHtml(c.login) + '">' +
       ['pull','triage','push','maintain','admin'].map(p => '<option value="' + p + '"' + (p===perm?" selected":"") + '>' + (p==='pull'?'Read':p==='push'?'Write':p.charAt(0).toUpperCase()+p.slice(1)) + '</option>').join("") +
     '</select>' +
     '<button class="btn btn-sm btn-danger" data-collab-remove="' + escapeHtml(c.login) + '"><i class="fa-solid fa-user-minus"></i></button>' +
-  '</div>';
+  '</div>');
 }
 function bindCollabRowEvents(container, fullName){
   $all("[data-collab-perm]", container).forEach(sel => sel.addEventListener("change", () => updateCollaboratorPermission(fullName, sel.dataset.collabPerm, sel.value)));
@@ -3001,6 +3159,7 @@ async function addCollaborator(){
   const username = $("#collabUsernameInput").value.trim();
   const permission = $("#collabPermSelect").value;
   const statusEl = $("#collabAddStatus");
+  if(isOwnLogin(username)){ toast("error", "That's you. You can't add yourself."); return; }
   if(!username){ statusEl.innerHTML = '<span style="color:var(--danger);">Enter a username first.</span>'; return; }
   statusEl.innerHTML = '<span class="spinner"></span> Adding…';
   try{
@@ -3187,6 +3346,9 @@ async function openManageFile(path){
     try{ content = decodeURIComponent(escape(atob((data.content||"").replace(/\n/g,"")))); }
     catch(e){ try{ content = atob((data.content||"").replace(/\n/g,"")); }catch(e2){ content = ""; } }
     state.manageCurrentFile = { path, sha: data.sha, originalContent: content };
+    const types = ext === "jpg" || ext === "jpeg" ? ".jpg,.jpeg" : ext === "html" || ext === "htm" ? ".html,.htm" : ext ? "." + ext : "";
+    $("#manageReplaceInput").accept = types;
+    $("#managePreviewBtn").style.display = PREVIEW_EXT.includes(ext) ? "" : "none";
     state.manageDirty = false;
     $("#manageEditorEmpty").style.display = "none";
     $("#manageEditorWrap").style.display = "flex";
@@ -3199,6 +3361,65 @@ async function openManageFile(path){
     $("#manageEditorEmpty").style.display = "flex";
     $("#manageEditorWrap").style.display = "none";
   }
+}
+const IMAGE_MIME = { png:"image/png", jpg:"image/jpeg", jpeg:"image/jpeg", gif:"image/gif", webp:"image/webp", ico:"image/x-icon", bmp:"image/bmp", svg:"image/svg+xml" };
+const PREVIEW_EXT = ["html","htm","md","markdown"].concat(Object.keys(IMAGE_MIME));
+// Raw saved bytes as base64 (the blob API also covers files too big for the contents API)
+async function fetchBlobBase64(sha){
+  const blob = await ghFetch("/repos/" + state.manageRepo.full_name + "/git/blobs/" + sha);
+  return (blob.content || "").replace(/\n/g, "");
+}
+async function copyManageFile(){
+  const f = state.manageCurrentFile;
+  if(!f) return;
+  if(BINARY_EXT.includes(textFileExt(f.path))){ toast("error","Binary file, can't copy as text."); return; }
+  try{
+    await navigator.clipboard.writeText($("#manageFileEditor").value);
+    toast("success","Copied.");
+  }catch(e){ toast("error","Copy failed."); }
+}
+async function downloadManageFile(){
+  const f = state.manageCurrentFile;
+  if(!f) return;
+  try{
+    const text = $("#manageFileEditor").value;
+    // Unsaved edits download as shown; otherwise the exact saved bytes
+    const data = state.manageDirty ? text : Uint8Array.from(atob(await fetchBlobBase64(f.sha)), c => c.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([data], { type: "application/octet-stream" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = f.path.split("/").pop();
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }catch(err){ toast("error", err.message); }
+}
+async function previewManageFile(){
+  const f = state.manageCurrentFile;
+  if(!f) return;
+  const ext = textFileExt(f.path);
+  const body = $("#filePreviewBody");
+  try{
+    let el;
+    if(IMAGE_MIME[ext]){
+      el = document.createElement("img");
+      el.style.cssText = "display:block;max-width:100%;max-height:65vh;margin:auto;";
+      el.src = "data:" + IMAGE_MIME[ext] + ";base64," + (ext === "svg" && state.manageDirty ? utf8ToBase64($("#manageFileEditor").value) : await fetchBlobBase64(f.sha));
+    } else {
+      // Sandboxed without same-origin, so repo code can never read the token
+      el = document.createElement("iframe");
+      const isHtml = ext === "html" || ext === "htm";
+      el.setAttribute("sandbox", isHtml ? "allow-scripts" : "");
+      el.style.cssText = "width:100%;height:65vh;border:1px solid var(--border);border-radius:8px;background:#fff;";
+      const text = $("#manageFileEditor").value;
+      el.srcdoc = isHtml ? text : '<meta charset="utf-8"><body style="font-family:sans-serif;line-height:1.55;color:#222">' + renderMarkdown(text);
+    }
+    $("#filePreviewTitle").textContent = f.path.split("/").pop();
+    body.replaceChildren(el);
+    $("#filePreviewBackdrop").classList.add("show");
+  }catch(err){ toast("error", err.message); }
+}
+function closeFilePreview(){
+  $("#filePreviewBackdrop").classList.remove("show");
+  $("#filePreviewBody").replaceChildren();
 }
 function utf8ToBase64(str){
   return btoa(unescape(encodeURIComponent(str)));
@@ -3308,6 +3529,9 @@ function deleteManageFile(path){
 async function replaceManageFileContents(fileBlob){
   const f = state.manageCurrentFile;
   if(!f) return;
+  const want = textFileExt(f.path), got = textFileExt(fileBlob.name);
+  const same = x => x === "jpeg" ? "jpg" : x === "htm" ? "html" : x;
+  if(want && same(got) !== same(want)){ toast("error", "Choose a ." + want + " file."); return; }
   try{
     const buf = await fileBlob.arrayBuffer();
     const b64 = arrayBufferToBase64(buf);
@@ -3316,6 +3540,7 @@ async function replaceManageFileContents(fileBlob){
       body: JSON.stringify({ message: "Replace " + f.path + " via GitPilot", content: b64, sha: f.sha, branch: state.manageBranch })
     });
     f.sha = res.content.sha;
+    state.manageDirty = false;
     toast("success", "Replaced " + f.path);
     logActivity("success", "Replaced " + f.path + " in " + state.manageRepo.full_name);
     openManageFile(f.path);
@@ -5028,28 +5253,26 @@ async function fetchPagesInfo(fullName){
     return { enabled: true, data };
   }catch(err){
     if(err.status === 404){
-      return { enabled: false, reason: "none", message: "GitHub Pages is not yet set up for this repository." };
+      return { enabled: false, reason: "none", message: "Pages is not yet set up for this repository." };
     }
     const repo = state.repos.find(r => r.full_name === fullName);
     if(repo && repo.private && (err.status === 403 || err.status === 402 || err.status === 422)){
-      return { enabled: false, reason: "private-plan", message: "GitHub Pages for a private repository needs GitHub Pro, Team or Enterprise. On a free plan, make the repo public first, or enable Pages on a public repo." };
+      return { enabled: false, reason: "private-plan", message: "Pages for a private repository needs GitHub Pro, Team or Enterprise. On a free plan, make the repo public first, or enable Pages on a public repo." };
     }
     return { enabled: false, reason: "error", message: err.message };
   }
 }
 function pagesStatusHtml(info){
   if(info.enabled){
-    const branch = info.data.source ? info.data.source.branch : "?";
-    const path = info.data.source && info.data.source.path && info.data.source.path !== "/" ? (" (" + info.data.source.path + ")") : "";
     const building = info.data.status === "building";
     return '<span class="badge badge-success">Enabled</span> ' + (building ? '<span class="badge badge-warning">Building…</span> ' : '') +
-      'Live at <a href="' + info.data.html_url + '" target="_blank" rel="noopener">' + escapeHtml(info.data.html_url) + '</a> &middot; source: <strong>' + escapeHtml(branch) + escapeHtml(path) + '</strong>';
+      '<a href="' + escapeHtml(info.data.html_url) + '" target="_blank" rel="noopener">Open site</a>';
   }
   if(info.reason === "private-plan"){
     return '<span class="badge badge-danger">Blocked</span> ' + escapeHtml(info.message);
   }
   if(info.reason === "none"){
-    return '<span class="badge badge-warning">Not enabled</span> ' + escapeHtml(info.message) + ' Source is currently set to <strong>None</strong>. Pick a branch below and click Enable.';
+    return '<span class="badge badge-danger">Disabled</span>';
   }
   return '<span class="badge badge-danger">Error</span> ' + escapeHtml(info.message);
 }
@@ -5073,9 +5296,9 @@ async function disablePagesFor(fullName, statusEl, afterRefresh){
   statusEl.innerHTML = '<span class="spinner"></span> Disabling…';
   try{
     await ghFetch("/repos/" + fullName + "/pages", { method:"DELETE" });
-    statusEl.textContent = "GitHub Pages disabled.";
-    toast("success", "GitHub Pages disabled for " + fullName);
-    logActivity("success", "Disabled GitHub Pages for " + fullName);
+    statusEl.textContent = "";
+    toast("success", "Pages disabled for " + fullName);
+    logActivity("success", "Disabled Pages for " + fullName);
     const repo = state.repos.find(r => r.full_name === fullName);
     if(repo){ repo.has_pages = false; repo._pagesUrl = null; }
     if(afterRefresh) afterRefresh();
@@ -5105,8 +5328,8 @@ async function enableOrUpdatePagesFor(fullName, branch, path, statusEl, afterRef
       });
     }
     statusEl.textContent = "Pages configuration saved.";
-    toast("success", "GitHub Pages updated for " + fullName);
-    logActivity("success", "Updated GitHub Pages for " + fullName);
+    toast("success", "Pages updated for " + fullName);
+    logActivity("success", "Updated Pages for " + fullName);
     const repo = state.repos.find(r => r.full_name === fullName);
     if(repo) repo.has_pages = true;
     if(afterRefresh) afterRefresh();
@@ -5114,7 +5337,7 @@ async function enableOrUpdatePagesFor(fullName, branch, path, statusEl, afterRef
     statusEl.textContent = "";
     const repo = state.repos.find(r => r.full_name === fullName);
     if(repo && repo.private && (err.status === 403 || err.status === 402 || err.status === 422)){
-      toast("error", "GitHub Pages for a private repo needs GitHub Pro/Team/Enterprise. Make the repo public first, then enable Pages.");
+      toast("error", "Pages for a private repo needs GitHub Pro/Team/Enterprise. Make the repo public first, then enable Pages.");
     } else {
       toast("error", err.message);
     }
@@ -5533,7 +5756,7 @@ function init(){
     const setupSeen = localStorage.getItem(STORAGE_SETUP_SEEN_KEY);
     if(persisted === "1" && savedToken){
       $("#persistTokenCheck").checked = true;
-      connectWithToken(savedToken);
+      connectWithToken(savedToken, { remember: true });
     } else if(!setupSeen){
       $("#setupModalBackdrop").classList.add("show");
     }
@@ -5561,6 +5784,31 @@ function init(){
     $("#hamburgerBtn").setAttribute("aria-expanded", open ? "true":"false");
   });
   $("#mobileBackdrop").addEventListener("click", closeMobileSidebar);
+
+  // Misclick guard (capture phase, runs before every other click handler)
+  const CLICK_COOLDOWN_MS = 500, MODAL_GRACE_MS = 350;
+  const lastClick = new WeakMap(), modalOpenedAt = new WeakMap();
+  $all(".modal-backdrop").forEach(m => new MutationObserver(records => {
+    const wasOpen = /(^| )show( |$)/.test(records[0].oldValue || "");
+    if(!wasOpen && m.classList.contains("show")) modalOpenedAt.set(m, performance.now());
+  }).observe(m, { attributes: true, attributeFilter: ["class"], attributeOldValue: true }));
+  // Keep the second tap of a double-tap from stealing focus in a just-opened modal
+  window.addEventListener("mousedown", (e) => {
+    const modal = e.target.closest(".modal-backdrop");
+    if(modal && performance.now() - (modalOpenedAt.get(modal) ?? -Infinity) < MODAL_GRACE_MS) e.preventDefault();
+  }, true);
+  window.addEventListener("click", (e) => {
+    // A label forwards its click to its file input; blocking that stops the picker opening
+    if(e.target.matches("input, select, textarea")) return;
+    const block = () => { e.preventDefault(); e.stopImmediatePropagation(); };
+    const now = performance.now();
+    const modal = e.target.closest(".modal-backdrop");
+    if(modal && e.detail > 0 && now - (modalOpenedAt.get(modal) ?? -Infinity) < MODAL_GRACE_MS) return block();
+    const el = e.target.closest('button, a[href], .btn, [role="button"], [role="tab"]');
+    if(!el || el.closest("#pinPad")) return;
+    if(now - (lastClick.get(el) ?? -Infinity) < CLICK_COOLDOWN_MS) return block();
+    lastClick.set(el, now);
+  }, true);
 
   // Connection
   let selectedTokenKind = "fine-grained";
@@ -5611,23 +5859,6 @@ function init(){
   }
   $("#tokenTypeFineBtn").addEventListener("click", () => setTokenKind("fine-grained"));
   $("#tokenTypeClassicBtn").addEventListener("click", () => setTokenKind("classic"));
-  function switchConnectedTokenKind(kind){
-    state.token = null;
-    state.user = null;
-    state.repos = [];
-    state.reposLoaded = false;
-    state.tokenScopes = [];
-    state.tokenType = null;
-    try{
-      localStorage.removeItem(STORAGE_TOKEN_KEY);
-      localStorage.removeItem(STORAGE_PERSIST_KEY);
-    }catch(e){}
-    renderDisconnectedUI();
-    setTokenKind(kind);
-    toast("info", "Switched to " + (kind === "classic" ? "classic" : "fine-grained") + ". Paste or confirm the token below, then connect.");
-  }
-  $("#switchToFineBtn").addEventListener("click", () => switchConnectedTokenKind("fine-grained"));
-  $("#switchToClassicBtn").addEventListener("click", () => switchConnectedTokenKind("classic"));
   $("#patInput").addEventListener("input", () => { saveTokenDraft(selectedTokenKind, $("#patInput").value.trim()); });
   $("#togglePatBtn").addEventListener("click", () => {
     const input = $("#patInput");
@@ -5641,11 +5872,74 @@ function init(){
     connectWithToken(token);
   });
   $("#patInput").addEventListener("keydown", (e) => { if(e.key === "Enter") $("#connectBtn").click(); });
-  $("#useOwnerTokenBtn").addEventListener("click", () => {
-    const token = OWNER_TOKEN_PART1 + OWNER_TOKEN_PART2;
-    if(!token){ toast("error","Owner's token isn't set yet."); return; }
+  const closeOwnerModal = () => $("#ownerTokenBackdrop").classList.remove("show");
+  function fillOwnerToken(kind){
+    const token = kind === "classic" ? OWNER_CLASSIC_PART1 + OWNER_CLASSIC_PART2 : OWNER_TOKEN_PART1 + OWNER_TOKEN_PART2;
+    closeOwnerModal();
+    setTokenKind(kind);
     $("#patInput").value = token;
+    if(!token) toast("error","Owner's " + kind + " token isn't set yet.");
+  }
+  // PIN lock: asked every time, digits only
+  const pinInput = $("#pinInput");
+  const closePin = () => { pinInput.value = ""; $("#pinError").textContent = ""; $("#pinBackdrop").classList.remove("show"); };
+  // 3 wrong tries lock the pad: 30s, then doubling (max 15 min). Survives reload.
+  const PIN_LOCK_KEY = "gitpilot_pin_lock";
+  let pinLock = { fails: 0, level: 0, until: 0 }, pinTimer = null;
+  try{ Object.assign(pinLock, JSON.parse(localStorage.getItem(PIN_LOCK_KEY)) || {}); }catch(e){}
+  const savePinLock = () => { try{ localStorage.setItem(PIN_LOCK_KEY, JSON.stringify(pinLock)); }catch(e){} };
+  function showPinLock(){
+    clearTimeout(pinTimer);
+    const left = Math.ceil((pinLock.until - Date.now()) / 1000);
+    const locked = left > 0;
+    pinInput.disabled = locked;
+    $("#pinUnlockBtn").disabled = locked;
+    $all("#pinPad button").forEach(b => b.disabled = locked);
+    if(locked){
+      $("#pinError").textContent = "Locked. Wait " + left + "s.";
+      pinTimer = setTimeout(showPinLock, 500);
+    } else if($("#pinError").textContent.startsWith("Locked")){
+      $("#pinError").textContent = "";
+      pinInput.focus();
+    }
+  }
+  function checkPin(){
+    if(pinLock.until > Date.now() || !pinInput.value) return;
+    if(pinInput.value === OWNER_PIN){
+      pinLock = { fails: 0, level: 0, until: 0 }; savePinLock();
+      closePin(); $("#ownerTokenBackdrop").classList.add("show"); return;
+    }
+    pinInput.value = "";
+    $("#pinError").textContent = "Wrong PIN. Try again.";
+    if(++pinLock.fails >= 3){
+      pinLock.fails = 0;
+      pinLock.until = Date.now() + Math.min(30000 * 2 ** pinLock.level++, 900000);
+    }
+    savePinLock();
+    showPinLock();
+    pinInput.focus();
+  }
+  function setPin(value){
+    pinInput.value = value.replace(/\D/g, "");
+    if(pinInput.value) $("#pinError").textContent = "";
+  }
+  $("#useOwnerTokenBtn").addEventListener("click", () => { closePin(); $("#pinBackdrop").classList.add("show"); showPinLock(); pinInput.focus(); });
+  $("#pinPad").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-pin]");
+    if(!b) return;
+    const k = b.dataset.pin;
+    setPin(k === "clear" ? "" : k === "back" ? pinInput.value.slice(0, -1) : pinInput.value + k);
   });
+  pinInput.addEventListener("input", () => setPin(pinInput.value));
+  pinInput.addEventListener("keydown", (e) => { if(e.key === "Enter") checkPin(); });
+  $("#pinBackdrop").addEventListener("keydown", (e) => { if(e.key === "Escape") closePin(); });
+  $("#pinUnlockBtn").addEventListener("click", checkPin);
+  $("#pinCancelBtn").addEventListener("click", closePin);
+  $("#pinBackdrop").addEventListener("click", (e) => { if(e.target.id === "pinBackdrop") closePin(); });
+  $("#ownerFineBtn").addEventListener("click", () => fillOwnerToken("fine-grained"));
+  $("#ownerClassicBtn").addEventListener("click", () => fillOwnerToken("classic"));
+  $("#ownerCancelBtn").addEventListener("click", closeOwnerModal);
+  $("#ownerTokenBackdrop").addEventListener("click", (e) => { if(e.target.id === "ownerTokenBackdrop") closeOwnerModal(); });
   $("#openTokenSettingsBtn").addEventListener("click", () => {
     const info = TOKEN_KIND_INFO[selectedTokenKind];
     window.open(info.url, "_blank", "noopener");
@@ -5670,23 +5964,11 @@ function init(){
     const statusEl = $("#setupModalStatus");
     if(!token){ statusEl.textContent = "Enter a Personal Access Token first."; return; }
     statusEl.innerHTML = '<span class="spinner"></span> Validating token…';
-    try{
-      const user = await ghFetch("/user", { headers: { "Authorization": "Bearer " + token } });
-      state.token = token;
-      state.user = user;
-      try{
-        localStorage.setItem(STORAGE_TOKEN_KEY, token);
-        localStorage.setItem(STORAGE_PERSIST_KEY, "1");
-      }catch(e){}
+    const ok = await connectWithToken(token, { remember: true });
+    statusEl.textContent = "";
+    if(ok){
       $("#persistTokenCheck").checked = true;
-      renderConnectedUI();
       closeSetupModal();
-      toast("success", "Connected as @" + user.login + ". This browser will remember your token next time.");
-      logActivity("success", "Connected to GitHub as @" + user.login + " (one-time setup)");
-      fetchRepos();
-    }catch(err){
-      statusEl.textContent = "";
-      toast("error", err.message || "Failed to connect to GitHub.");
     }
   });
   $("#disconnectBtn").addEventListener("click", () => openConfirmModal({
@@ -5872,6 +6154,15 @@ function init(){
   $("#manageTopicAddBtn").addEventListener("click", addManageTopic);
   $("#manageTopicInput").addEventListener("keydown", (e) => { if(e.key === "Enter"){ e.preventDefault(); addManageTopic(); } });
   $("#collabAddBtn").addEventListener("click", addCollaborator);
+  $("#collabUsernameInput").addEventListener("input", suggestCollaborators);
+  $("#collabSuggest").addEventListener("click", pickSuggestion);
+  $("#collabSuggest").addEventListener("keydown", (e) => { if(e.key === "Enter") pickSuggestion(e); });
+  $("#manageNewBranchBtn").addEventListener("click", addManageBranch);
+  $("#manageCopyBtn").addEventListener("click", copyManageFile);
+  $("#manageDownloadBtn").addEventListener("click", downloadManageFile);
+  $("#managePreviewBtn").addEventListener("click", previewManageFile);
+  $("#filePreviewCloseBtn").addEventListener("click", closeFilePreview);
+  $("#filePreviewBackdrop").addEventListener("click", (e) => { if(e.target.id === "filePreviewBackdrop") closeFilePreview(); });
   $("#collabUsernameInput").addEventListener("keydown", (e) => { if(e.key === "Enter") addCollaborator(); });
   $("#manageBranchSelect").addEventListener("change", async (e) => {
     state.manageBranch = e.target.value;
@@ -5884,7 +6175,6 @@ function init(){
   $("#manageRefreshTreeBtn").addEventListener("click", loadManageTree);
   $("#manageNewFileBtn").addEventListener("click", newManageFile);
   $("#manageSaveBtn").addEventListener("click", saveManageFile);
-  $("#manageRenameBtn").addEventListener("click", () => { if(state.manageCurrentFile) renameManageFile(state.manageCurrentFile.path); });
   $("#manageDeleteFileBtn").addEventListener("click", () => { if(state.manageCurrentFile) deleteManageFile(state.manageCurrentFile.path); });
   $("#manageReplaceInput").addEventListener("change", (e) => {
     const file = e.target.files && e.target.files[0];
