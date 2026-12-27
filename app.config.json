@@ -1,0 +1,16 @@
+{
+  "app_name": "Gitpilot",
+  "app_id": "com.ronakksdevelopment.gitpilot",
+  "web_url": "https://ronakksdevelopment.github.io/gitpilot/",
+  "site_dir": ".",
+  "build_apk": true,
+  "build_exe": true,
+  "icon": ".github/app-icon.png",
+  "version_prefix": "1.0",
+  "splash_color": "#7c4fd6",
+  "android_orientation": "auto",
+  "exe_width": 1200,
+  "exe_height": 800,
+  "exe_maximized": true,
+  "exe_resizable": true
+}
