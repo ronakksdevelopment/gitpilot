@@ -823,7 +823,7 @@ button,.btn,[role="button"],[role="tab"]{-webkit-user-select:none;user-select:no
   .token-type-toggle,.connected-token-switch{flex-direction:column;}
 }
 </style>
-<style>*{-webkit-tap-highlight-color:transparent}button,a,label,summary,[role=button]{touch-action:manipulation}@media(pointer:coarse){button,a,label,summary,nav,[role=button]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}button:not(:disabled):active,[role=button]:active{transform:scale(.97);filter:brightness(.95)}}::selection{background:var(--violet);color:#fff}:where(input[type=checkbox],input[type=radio]){-webkit-appearance:none;appearance:none;width:18px;height:18px;flex:none;border:2px solid var(--border);border-radius:5px;background:var(--card) center/12px no-repeat;cursor:pointer}:where(input[type=radio]){border-radius:50%}:where(input[type=checkbox],input[type=radio]):checked{background-color:var(--violet);border-color:var(--violet)}:where(input[type=checkbox]):checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6l3 3 5-6' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E")}:where(input[type=radio]):checked{box-shadow:inset 0 0 0 3px var(--card)}input[type=range]{accent-color:var(--violet)}input[type=number]{-moz-appearance:textfield;appearance:textfield}input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none}*{scrollbar-color:var(--border) transparent}.gp-big{padding:40px 16px;text-align:center;color:var(--text-muted);border:1px solid var(--border);border-radius:10px}.gp-big[hidden]{display:none}.gp-sel{position:fixed;inset:0;z-index:99999}.gp-sel>div{position:fixed;overflow-y:auto;overscroll-behavior:contain;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:6px;box-shadow:0 12px 32px rgba(21,18,26,.25)}.gp-sel button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--text);font:inherit;font-size:.9rem;padding:11px 12px;border-radius:8px;cursor:pointer;overflow-wrap:anywhere}.gp-sel button:hover,.gp-sel button:focus-visible,.gp-sel button[aria-selected=true]{background:var(--lavender-soft);outline:0}.gp-sel button:disabled{opacity:.5}@media(max-width:600px){.gp-sel{background:rgba(21,18,26,.45)}.gp-sel>div{left:8px!important;right:8px;width:auto!important;top:auto!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;max-height:70vh!important}}</style>
+<style>*{-webkit-tap-highlight-color:transparent}button,a,label,summary,[role=button]{touch-action:manipulation}@media(pointer:coarse){button,a,label,summary,nav,[role=button]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}button:not(:disabled):active,[role=button]:active{transform:scale(.97);filter:brightness(.95)}}::selection{background:var(--violet);color:#fff}:where(input[type=checkbox],input[type=radio]){-webkit-appearance:none;appearance:none;width:18px;height:18px;flex:none;border:2px solid var(--border);border-radius:5px;background:var(--card) center/12px no-repeat;cursor:pointer}:where(input[type=radio]){border-radius:50%}:where(input[type=checkbox],input[type=radio]):checked{background-color:var(--violet);border-color:var(--violet)}:where(input[type=checkbox]):checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6l3 3 5-6' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E")}:where(input[type=radio]):checked{box-shadow:inset 0 0 0 3px var(--card)}input[type=range]{accent-color:var(--violet)}input[type=number]{-moz-appearance:textfield;appearance:textfield}input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none}*{scrollbar-color:var(--border) transparent}.gp-big{padding:40px 16px;text-align:center;color:var(--text-muted);border:1px solid var(--border);border-radius:10px}.gp-big[hidden]{display:none}.gp-sel{position:fixed;inset:0;z-index:99999}.gp-sel>div{position:fixed;overflow-y:auto;overscroll-behavior:contain;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:6px;box-shadow:0 12px 32px rgba(21,18,26,.25)}.gp-sel button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--text);font:inherit;font-size:.9rem;padding:11px 12px;border-radius:8px;cursor:pointer;overflow-wrap:anywhere}.gp-sel button:hover,.gp-sel button:focus-visible,.gp-sel button[aria-selected=true]{background:var(--lavender-soft);outline:0}.gp-sel button:disabled{opacity:.5}.gp-sel button[aria-selected=true]{color:var(--violet);font-weight:600}.gp-sel>div{border-color:var(--violet)}</style>
 <link rel="apple-touch-icon" id="gpAppleIcon">
 <style>
 .live-dot{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;flex-shrink:0;font-size:14px;line-height:1;}
@@ -6319,6 +6319,8 @@ function dd(){
   else sel.add(new Option(state.token?'Select a repo':'Connect GitHub first',''));
 }
 dd();
+const prog=root.getElementById("progressCard");
+prog.style.setProperty("grid-row","1/"+([...prog.parentNode.children].indexOf(prog)+1),"important");
 document.querySelector('[data-page="builder"]').addEventListener('click',async()=>{
   tok(); let list=state.repos;
   try{ if(state.token&&!list.length) list=await ghFetch('/user/repos?per_page=100&sort=updated'); }catch(e){ toast('error',e.message); }
@@ -7381,7 +7383,8 @@ input[type=text],input[type=password],input[type=number],select{min-height:0;hei
 .opt{border-radius:10px;background:var(--bg)}.opt:has(input:checked){border-color:var(--violet);background:var(--lavender-soft);box-shadow:none}
 .seg{background:var(--lavender-soft)}.seg input:checked+span{background:var(--violet);color:#fff}
 @media(min-width:1101px){.wrap{display:grid;column-gap:16px}.wrap>#progressCard{grid-column:2;display:flex}}
-@media(min-width:1101px){.wrap>#progressCard{position:sticky!important;top:20px!important;align-self:start}#progressCard .log{flex:none!important;height:auto;min-height:240px!important;max-height:55vh!important}}
+@media(min-width:1101px){.wrap>#progressCard{position:static!important;align-self:stretch!important;height:auto!important;contain:size;overflow:hidden;margin:0!important}#progressCard .log{flex:1 1 0!important;min-height:0!important;max-height:none!important}}
+.wrap>.btn-row{display:flex;gap:10px;margin:0 0 16px;padding:0}.btn-row #runBtn{flex:1;min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;font-size:.92rem;box-shadow:var(--shadow)}.btn-row #runBtn:hover:not(:disabled){filter:brightness(1.08)}.btn-row .btn:disabled{opacity:.55;cursor:not-allowed}.btn-row #nextBtn{min-height:48px;border-radius:12px}
 @media(max-width:720px){input[type=text],input[type=password],input[type=number],select{font-size:16px!important}.btn-row .btn:not(.secondary){flex:1}}
 </style>
 <style>
@@ -7553,7 +7556,7 @@ select{height:auto!important;font:.88rem Arial,sans-serif!important;padding:10px
     });
     box.appendChild(list); document.body.appendChild(box);
     const r = sel.getBoundingClientRect(), below = innerHeight - r.bottom - 12, up = below < 220 && r.top > below;
-    const w = Math.max(r.width, 180);
+    const w = Math.max(r.width, 140);
     Object.assign(list.style, { width: w + "px", left: Math.max(8, Math.min(r.left, innerWidth - w - 8)) + "px",
       maxHeight: Math.min(320, up ? r.top - 12 : below) + "px" });
     if(up) list.style.bottom = (innerHeight - r.top + 4) + "px"; else list.style.top = (r.bottom + 4) + "px";
@@ -7574,6 +7577,7 @@ select{height:auto!important;font:.88rem Arial,sans-serif!important;padding:10px
   }, {capture:true, passive:false});
   document.addEventListener("keydown", e => { const s = find(e); if(s && ["Enter"," ","ArrowDown","ArrowUp"].includes(e.key)){ e.preventDefault(); open(s); } }, true);
   addEventListener("resize", close);
+  addEventListener("scroll", e => { if(box && !box.contains(e.target)) close(); }, {capture:true, passive:true});
 })();
 </script>
 <style>body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,[contenteditable=true]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}img,a{-webkit-user-drag:none}</style>
@@ -7584,5 +7588,20 @@ select{height:auto!important;font:.88rem Arial,sans-serif!important;padding:10px
   if(!(t.matches && t.matches("textarea,[contenteditable=true],input:not([type=checkbox]):not([type=radio]):not([type=range])"))) e.preventDefault();
 }, true));
 </script>
+<style>
+/* link-row: the sticker button is underlined like the links beside it */
+#stickerPackBtn,.link-row a.btn{text-decoration:underline;text-underline-offset:3px}
+@media(prefers-reduced-motion:no-preference){
+@keyframes gp-rise{from{opacity:0;transform:translateY(10px)}}
+@keyframes gp-pop{from{opacity:0;transform:scale(.96)}}
+.card{animation:gp-rise .3s ease-out backwards}
+.card:nth-child(2){animation-delay:.05s}.card:nth-child(3){animation-delay:.1s}.card:nth-child(n+4){animation-delay:.14s}
+.modal-backdrop.show .modal,.gp-sel>div{animation:gp-pop .18s ease-out backwards}
+.btn{transition:transform .15s,box-shadow .15s,filter .15s,background-color .15s}
+@media(hover:hover){.btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 4px 12px rgba(124,79,214,.18)}}
+.btn:active:not(:disabled){transform:scale(.97)}
+}
+.btn:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+</style>
 </body>
 </html>
