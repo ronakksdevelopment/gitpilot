@@ -832,12 +832,21 @@ button,.btn,[role="button"],[role="tab"]{-webkit-user-select:none;user-select:no
 <style>*{-webkit-tap-highlight-color:transparent}button,a,label,summary,[role=button]{touch-action:manipulation}@media(pointer:coarse){button,a,label,summary,nav,[role=button]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}button:not(:disabled):active,[role=button]:active{transform:scale(.97);}}::selection{background:var(--violet);color:var(--color-background)}:where(input[type=checkbox],input[type=radio]){-webkit-appearance:none;appearance:none;width:18px;height:18px;flex:none;border:2px solid var(--border);border-radius:5px;background:var(--card) center/12px no-repeat;cursor:pointer}:where(input[type=radio]){border-radius:50%}:where(input[type=checkbox],input[type=radio]):checked{background-color:var(--violet);border-color:var(--violet)}:where(input[type=checkbox]):checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6l3 3 5-6' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E")}:where(input[type=radio]):checked{}input[type=range]{accent-color:var(--violet)}input[type=number]{-moz-appearance:textfield;appearance:textfield}input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none}*{scrollbar-color:var(--border) transparent}.gp-big{padding:40px 16px;text-align:center;color:var(--text-muted);border:1px solid var(--border);border-radius:10px}.gp-big[hidden]{display:none}.gp-sel{position:fixed;inset:0;z-index:99999}.gp-sel>div{position:fixed;overflow-y:auto;overscroll-behavior:contain;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:6px;}.gp-sel button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--text);font:inherit;font-size:.9rem;padding:11px 12px;border-radius:8px;cursor:pointer;overflow-wrap:anywhere}.gp-sel button:hover,.gp-sel button:focus-visible,.gp-sel button[aria-selected=true]{background:var(--lavender-soft);outline:0}.gp-sel button:disabled{opacity:.5}.gp-sel button[aria-selected=true]{color:var(--violet);font-weight:600}.gp-sel>div{border-color:var(--violet)}</style>
 <link rel="apple-touch-icon" id="gpAppleIcon">
 <style>
-.live-dot{display:inline-block;width:10px;height:10px;margin-right:2px;border-radius:50%;flex-shrink:0;vertical-align:middle;background:var(--color-disabled);transition:background-color .8s ease}
-.live-dot.run{background:var(--color-pink);animation:live-pulse 1.2s ease-in-out .8s infinite}
-.live-dot.ok{background:var(--color-primary)}
-.live-dot.fail{background:var(--color-pink)}
-@keyframes live-pulse{50%{opacity:.25}}
-@media (prefers-reduced-motion:reduce){.live-dot{transition:none}.live-dot.run{animation:none}}
+/* repo row state indicator: Dashboard and Repositories lists only */
+:is(#recentRepos,#repoList) .repo-item[data-repo]{position:relative;padding-left:42px}
+.live-dot{position:absolute;left:10px;top:50%;translate:0 -50%;box-sizing:border-box;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:var(--color-surface);border:2px solid var(--color-disabled);color:var(--color-disabled);font-size:11px;line-height:1;cursor:help;transition:background-color .4s ease,border-color .4s ease,color .4s ease}
+.live-dot::after{content:"";position:absolute;inset:-6px}
+.live-dot.run{background:var(--color-disabled);color:var(--color-black);animation:live-blink 1.2s ease-in-out infinite}
+.live-dot.run i{animation:spin 1.2s linear infinite}
+.live-dot.ok{background:var(--color-primary);border-color:var(--color-primary);color:var(--color-black)}
+.live-dot.fail{background:var(--color-pink);border-color:var(--color-pink);color:var(--color-black)}
+@keyframes live-blink{50%{background:var(--color-surface);color:var(--color-disabled)}}
+@media (prefers-reduced-motion:reduce){.live-dot{transition:none}.live-dot.run,.live-dot.run i{animation:none}}
+/* app feel: no scrollbars (scrolling still works), no page bounce */
+*{scrollbar-width:none!important}*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+html,body{overscroll-behavior:none}
+.sidebar,.mobile-topbar,.btn,.subtab-btn{-webkit-user-select:none;user-select:none}
+img{-webkit-user-drag:none}
 </style>
 </head>
 <body>
@@ -7105,47 +7114,57 @@ document.querySelector('[data-page="builder"]').addEventListener('click',async()
 (function(){
   const cache = new Map();   // full name -> {etag, cls, label}
   let owner = null, busy = false, pausedUntil = 0;
-  const rows = () => Array.from(document.querySelectorAll(".repo-item[data-repo]"));
+  const rows = () => Array.from(document.querySelectorAll("#recentRepos .repo-item[data-repo], #repoList .repo-item[data-repo]"));
   const visible = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight; };
 
+  const ICONS = { none: "minus", run: "rotate", ok: "check", fail: "xmark" };
+  const icon = (cls) => '<i class="fa-solid fa-' + ICONS[cls] + '" aria-hidden="true"></i>';
   function paint(){
     rows().forEach((row) => {
       const name = row.querySelector(".repo-name");
       if(!name) return;
-      let dot = name.querySelector(".live-dot");
+      let dot = row.querySelector(":scope > .live-dot");
       const s = (state.token && cache.get(row.dataset.repo)) || { cls: "none", label: "Checking status" };
       if(!dot){
         // always starts grey, then fades to the real colour
         dot = document.createElement("span"); dot.className = "live-dot none"; dot.setAttribute("role", "img");
         dot.title = "Checking status"; dot.setAttribute("aria-label", dot.title); dot.dataset.at = Date.now() + 400;
-        name.prepend(dot);
+        dot.innerHTML = icon("none"); row.prepend(dot);
         setTimeout(paint, 500);
         return;
       }
       if(Date.now() < +dot.dataset.at) return;
       const cls = "live-dot " + s.cls;
       if(dot.className === cls && dot.title === s.label) return;
+      if(dot.className !== cls) dot.innerHTML = icon(s.cls);
       dot.className = cls; dot.title = s.label; dot.setAttribute("aria-label", s.label);
     });
   }
-  function describe(run){
-    if(!run) return { cls: "none", label: "No builds yet" };
-    if(run.status !== "completed") return { cls: "run", label: "Running: " + run.name };
-    if(run.conclusion === "success") return { cls: "ok", label: "Passed: " + run.name };
-    if(["failure", "timed_out", "startup_failure"].includes(run.conclusion)) return { cls: "fail", label: "Failed: " + run.name };
-    return { cls: "none", label: run.conclusion + ": " + run.name };
+  const FAILED = ["failure", "timed_out", "startup_failure"];
+  // Any unfinished run means updating; otherwise the newest run that passed or failed decides.
+  function describe(runs){
+    const busyRun = runs.find((r) => r.status !== "completed");
+    if(busyRun) return { cls: "run", label: (busyRun.status === "in_progress" ? "Updating: " : "Waiting to start: ") + busyRun.name };
+    const run = runs.find((r) => r.conclusion === "success" || FAILED.includes(r.conclusion));
+    if(!run) return { cls: "none", label: runs.length ? "No pass or fail result in recent builds" : "No builds yet" };
+    const ok = run.conclusion === "success";
+    return { cls: ok ? "ok" : "fail", label: (ok ? "Success: " : "Failed: ") + run.name + " \u00b7 " + timeAgo(run.updated_at) };
   }
   async function check(full){
     const old = cache.get(full);
     const headers = { "Accept": "application/vnd.github+json", "Authorization": "Bearer " + state.token };
     if(old && old.etag) headers["If-None-Match"] = old.etag;   // unchanged replies do not use up the rate limit
-    const res = await fetch("https://api.github.com/repos/" + full + "/actions/runs?per_page=1", { headers, cache: "no-store" });
+    const res = await fetch("https://api.github.com/repos/" + full + "/actions/runs?per_page=10", { headers, cache: "no-store" });
     const left = res.headers.get("x-ratelimit-remaining");
     if(left !== null && +left < 500) pausedUntil = (+res.headers.get("x-ratelimit-reset") || 0) * 1000;
     if(res.status === 304) return;
-    if(!res.ok){ cache.set(full, { cls: "none", label: "Status not available" }); return; }
+    if(!res.ok){
+      // a rate limit or server error keeps the last known state
+      if(!old || res.status === 401 || res.status === 404) cache.set(full, { cls: "none", label: "Status not available" });
+      return;
+    }
     const data = await res.json();
-    cache.set(full, Object.assign({ etag: res.headers.get("etag") }, describe(data.workflow_runs[0])));
+    cache.set(full, Object.assign({ etag: res.headers.get("etag") }, describe(data.workflow_runs || [])));
   }
   async function tick(){
     if(state.token !== owner){ owner = state.token; cache.clear(); pausedUntil = 0; }
@@ -7174,7 +7193,7 @@ document.querySelector('[data-page="builder"]').addEventListener('click',async()
 
 </script>
 
-<template id="builderTpl"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><style>:host{display:block;--panel:var(--card);--panel-2:var(--card);--bg-inset:var(--bg);--border-muted:var(--border);--fg:var(--text);--fg-muted:var(--text-muted);--accent:var(--violet);--accent-emphasis:var(--violet);--accent-hover:var(--violet-deep);--accent-text:var(--violet);--accent-soft:var(--lavender-soft);--on-accent:var(--color-background);--ink:var(--text);--on-ink:var(--card);--success-dim:var(--lavender-soft);--warn:var(--warning);--mono:ui-monospace,Consolas,monospace;--sans:'Segoe UI',system-ui,sans-serif;--radius:16px;font-family:var(--sans);color:var(--text)}
+<template id="builderTpl"><style>*{scrollbar-width:none!important}*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}</style><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><style>:host{display:block;--panel:var(--card);--panel-2:var(--card);--bg-inset:var(--bg);--border-muted:var(--border);--fg:var(--text);--fg-muted:var(--text-muted);--accent:var(--violet);--accent-emphasis:var(--violet);--accent-hover:var(--violet-deep);--accent-text:var(--violet);--accent-soft:var(--lavender-soft);--on-accent:var(--color-background);--ink:var(--text);--on-ink:var(--card);--success-dim:var(--lavender-soft);--warn:var(--warning);--mono:ui-monospace,Consolas,monospace;--sans:'Segoe UI',system-ui,sans-serif;--radius:16px;font-family:var(--sans);color:var(--text)}
 *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
 
   
@@ -8120,7 +8139,6 @@ code{padding:1px 6px}pre code{padding:0}
 .diff-line.hunk{color:var(--color-primary)}.diff-stat-add{color:var(--color-primary)}.diff-stat-del{color:var(--color-pink)}
 .tree-node:hover{background:var(--color-black)}.tree-node.active,.tree-node.active i{background:var(--color-primary);color:var(--color-black)}
 .status-dot{border:2px solid var(--color-black)}.status-dot.success,.dot.on{background:var(--color-primary)}.status-dot.failure,.dot.off{background:var(--color-pink);border-radius:3px}.status-dot.pending{background:var(--color-background)}.status-dot.inactive,.status-dot.neutral,.status-dot.unknown{background:var(--color-disabled)}
-.live-dot{background:var(--color-disabled)}.live-dot.run{background:var(--color-background)}.live-dot.ok{background:var(--color-primary)}.live-dot.fail{background:var(--color-pink);border-radius:2px}
 .modal{border:3px solid var(--color-black);border-radius:22px;background:var(--color-surface);box-shadow:0 8px 0 var(--color-black)}
 .modal h3 i{color:var(--color-primary)!important}
 .toast{background:var(--color-surface);border:2.5px solid var(--color-black);border-left:10px solid var(--color-primary);border-radius:14px;box-shadow:0 5px 0 var(--color-black)}
