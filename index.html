@@ -2161,7 +2161,7 @@ button,.btn,[role="button"],[role="tab"]{-webkit-user-select:none;user-select:no
 <div class="modal-backdrop" id="pinBackdrop">
   <div class="modal pin-modal" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
     <h3 id="pinTitle"><i class="fa-solid fa-lock"></i> Enter PIN</h3>
-    <input type="password" id="pinInput" class="pin-input" inputmode="numeric" autocomplete="off" aria-label="PIN">
+    <div class="pin-field"><input type="password" id="pinInput" class="pin-input" maxlength="8" inputmode="numeric" autocomplete="off" aria-label="PIN"><div class="pin-dots" id="pinDots" aria-hidden="true"></div></div>
     <div class="pin-error" id="pinError" role="alert"></div>
     <div class="pin-pad" id="pinPad"><button type="button" class="btn btn-ghost" data-pin="1">1</button><button type="button" class="btn btn-ghost" data-pin="2">2</button><button type="button" class="btn btn-ghost" data-pin="3">3</button><button type="button" class="btn btn-ghost" data-pin="4">4</button><button type="button" class="btn btn-ghost" data-pin="5">5</button><button type="button" class="btn btn-ghost" data-pin="6">6</button><button type="button" class="btn btn-ghost" data-pin="7">7</button><button type="button" class="btn btn-ghost" data-pin="8">8</button><button type="button" class="btn btn-ghost" data-pin="9">9</button><button type="button" class="btn btn-ghost" data-pin="clear">Clear</button><button type="button" class="btn btn-ghost" data-pin="0">0</button><button type="button" class="btn btn-ghost" data-pin="back" aria-label="Delete">&#9003;</button></div>
     <div class="modal-actions"><button type="button" class="btn btn-ghost btn-sm" id="pinCancelBtn">Cancel</button><button type="button" class="btn btn-primary btn-sm" id="pinUnlockBtn">Unlock</button></div>
@@ -6020,6 +6020,15 @@ function init(){
   }
   // PIN lock: asked every time, digits only
   const pinInput = $("#pinInput");
+  const pinDots = $("#pinDots");
+  const drawDots = () => {
+    const n = pinInput.value.length;
+    while(pinDots.children.length > n) pinDots.lastChild.remove();
+    while(pinDots.children.length < n) pinDots.append(document.createElement("i"));
+  };
+  const nativeValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+  Object.defineProperty(pinInput, "value", { get(){ return nativeValue.get.call(this); }, set(v){ nativeValue.set.call(this, v); drawDots(); } });
+  pinInput.addEventListener("input", drawDots);
   const touchOnly = window.matchMedia("(pointer: coarse)").matches;
   if(touchOnly){ pinInput.readOnly = true; pinInput.inputMode = "none"; }
   const focusPin = () => { if(!touchOnly) pinInput.focus(); };
@@ -6061,7 +6070,7 @@ function init(){
     focusPin();
   }
   function setPin(value){
-    pinInput.value = value.replace(/\D/g, "");
+    pinInput.value = value.replace(/\D/g, "").slice(0, 8);
     if(pinInput.value) $("#pinError").textContent = "";
   }
   $("#useOwnerTokenBtn").addEventListener("click", () => { closePin(); $("#pinBackdrop").classList.add("show"); showPinLock(); focusPin(); });
@@ -8123,6 +8132,13 @@ code{padding:1px 6px}pre code{padding:0}
 .copilot-msg-bubble{background:var(--color-black);color:var(--color-background);border:0}.copilot-msg.user .copilot-msg-bubble{background:var(--color-primary);color:var(--color-black)}
 .copilot-msg.error .copilot-msg-bubble{background:var(--color-pink);color:var(--color-black)}
 .pin-pad button{background:var(--color-background);color:var(--color-black);box-shadow:0 4px 0 var(--color-black)}
+#insViewsStats:empty:has(+#insViewsChart:empty)::before,#insClonesStats:empty:has(+#insClonesChart:empty)::before{content:"Select a repository to view this data.";display:block;box-sizing:border-box;grid-column:1/-1;width:100%;text-align:center;padding:30px 18px;border:2px dashed var(--color-secondary);border-radius:15px;color:var(--color-disabled)}
+.pin-field{position:relative;margin-bottom:6px}
+.pin-modal input.pin-input{display:block;height:56px;padding:0 12px;color:transparent!important;caret-color:transparent;letter-spacing:0}
+.pin-input::selection{background:transparent}
+.pin-dots{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:12px;overflow:hidden;pointer-events:none}
+.pin-dots i{width:18px;height:18px;flex:none;border-radius:50%;background:var(--color-primary);border:2.5px solid var(--color-background);box-shadow:0 3px 0 var(--color-secondary);animation:pin-pop .22s cubic-bezier(.3,1.8,.5,1)}
+@keyframes pin-pop{from{scale:0}}
 .pin-pad button:hover:not(:disabled){background:var(--color-primary)}.pin-pad button:active:not(:disabled){translate:0 3px;box-shadow:none}.pin-error{color:var(--color-pink)}
 .about-logo{border:3px solid var(--color-black);border-radius:24px}
 .skip-link{background:var(--color-primary);color:var(--color-black)}
